@@ -89,5 +89,10 @@ const ui = {
   guestFilter: "All",
   guestNationality: "All",
   guestSort: "latest",
+  roomFilter: "All",
+  roomType: "All",
+  roomSort: "number",
+  roomDirectoryPage: 1,
+  roomCalendarPage: 1,
 };  return { state, save, ui };
 }

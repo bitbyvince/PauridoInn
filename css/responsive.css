@@ -14,6 +14,9 @@
         .guest-stats {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+        .room-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .room-toolbar { flex-wrap: wrap; }
+        .room-toolbar .booking-tabs { width: 100%; margin-right: 0; }
       }
       @media (max-width: 900px) {
         .app {
@@ -53,6 +56,10 @@
         .rooms {
           grid-template-columns: repeat(5, minmax(0, 1fr));
         }
+        .room-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .room-panel-head { align-items: flex-start; flex-direction: column; }
+        .room-toolbar .booking-sort { flex: 1; }
+        .room-toolbar .booking-sort select { width: 100%; min-width: 0; }
         .fields {
           grid-template-columns: 1fr;
         }

@@ -6,17 +6,19 @@ import { createDialogs } from "./dialogs.js";
 import { createDashboard } from "./views/dashboard.js";
 import { createBookings } from "./views/bookings.js";
 import { createGuests } from "./views/guests.js";
+import { createRooms } from "./views/rooms.js";
 
 const ctx = { ...createStore(), ...createUtils() };
 Object.assign(ctx, createRules(ctx));
 Object.assign(ctx, createDashboard(ctx));
 Object.assign(ctx, createBookings(ctx));
 Object.assign(ctx, createGuests(ctx));
-ctx.VIEWS = { dashboard: ctx.dashboardView, bookings: ctx.bookingsView, guests: ctx.guestsView };
+Object.assign(ctx, createRooms(ctx));
+ctx.VIEWS = { dashboard: ctx.dashboardView, bookings: ctx.bookingsView, guests: ctx.guestsView, rooms: ctx.roomsView };
 Object.assign(ctx, createRouter(ctx));
 Object.assign(ctx, createDialogs(ctx));
 
-const { $, state, ui, esc, fmtRange, pill, render, route, closeModal, quickDialog, bookingDialog, manage, transition, doCancel, roomDialog, guestDialog, viewGuest, saveGuest, refreshBookingForm, fillBookingGuest, saveBookingForm } = ctx;
+const { $, state, ui, esc, fmtRange, pill, render, route, closeModal, quickDialog, bookingDialog, manage, transition, doCancel, roomDialog, saveRoom, guestDialog, viewGuest, saveGuest, refreshBookingForm, fillBookingGuest, saveBookingForm } = ctx;
 function runSearch() {
   const q = ui.search.trim().toLowerCase(), box = $("#results");
   if (!q) { box.hidden = true; return; }
@@ -35,6 +37,11 @@ const actions = {
   transition: (d) => transition(+d.id, d.to),
   "do-cancel": (d) => doCancel(+d.id),
   room: (d) => roomDialog(+d.id),
+  "room-filter": (d) => { ui.roomFilter = d.filter; ui.roomDirectoryPage = ui.roomCalendarPage = 1; render(); },
+  "room-page": (d) => { const key = d.target === "calendar" ? "roomCalendarPage" : "roomDirectoryPage"; ui[key] = Math.max(1, ui[key] + Number(d.delta)); render(); },
+  "add-room": () => { const id = Math.max(0, ...state.rooms.map((room) => room.id)) + 1; roomDialog(id, true); },
+  "room-save": () => saveRoom(),
+  "room-cancel": () => { ui.roomEditor = null; ui.page = "rooms"; render(); },
   "booking-filter": (d) => { ui.bookingFilter = d.filter; render(); },
   "booking-back": () => { ui.bookingEditor = null; render(); },
   "booking-step": (d) => { const f = $("#bf"), x = f.elements[d.field]; x.value = Math.max(0, (+x.value || 0) + +d.delta); $(`#${d.field}Count`).textContent = x.value; refreshBookingForm(); },
@@ -49,10 +56,10 @@ const actions = {
   "guest-cancel": () => { ui.guestEditor = null; render(); },
 };
 document.addEventListener("click", (e) => { const t = e.target.closest("[data-action]"); if (t && actions[t.dataset.action]) { e.preventDefault(); actions[t.dataset.action](t.dataset); return; } if (e.target === $("#modal")) closeModal(); if (!e.target.closest(".search")) $("#results").hidden = true; if (e.target.closest("#nav a")) document.body.classList.remove("nav-open"); });
-document.addEventListener("input", (e) => { if (e.target.closest("#bf")) refreshBookingForm(); if (e.target.closest("#guestForm")) ctx.refreshGuestForm(); if (e.target.id === "guestSearch") { const q = e.target.value.trim().toLowerCase(); const b = state.bookings.find((x) => x.name.toLowerCase() === q || `bk-${x.id}` === q || String(x.id) === q || (x.phone && String(x.phone).toLowerCase() === q)) || (state.guests || []).find((x) => x.name.toLowerCase() === q || (x.phone && String(x.phone).toLowerCase() === q)); if (b) fillBookingGuest(b); } });
-document.addEventListener("change", (e) => { if (e.target.id === "f_room") { const r = state.rooms.find((x) => x.id === +e.target.value); if (r) $("#bf").elements.rate.value = r.rate; refreshBookingForm(); } if (e.target.closest("#bf")) refreshBookingForm(); if (e.target.closest("#guestForm")) ctx.refreshGuestForm(); if (e.target.id === "bookingSort") { ui.bookingSort = e.target.value; render(); } if (e.target.id === "guestNationality") { ui.guestNationality = e.target.value; render(); } if (e.target.id === "guestSort") { ui.guestSort = e.target.value; render(); } });
-document.addEventListener("submit", (e) => { if (e.target.id === "bf") { e.preventDefault(); saveBookingForm(); } if (e.target.id === "guestForm") { e.preventDefault(); saveGuest(); } });
-$("#search").addEventListener("input", (e) => { ui.search = e.target.value; runSearch(); if (["bookings", "guests"].includes(ui.page)) render(); });
+document.addEventListener("input", (e) => { if (e.target.closest("#bf")) refreshBookingForm(); if (e.target.closest("#guestForm")) ctx.refreshGuestForm(); if (e.target.closest("#roomForm")) ctx.refreshRoomForm(); if (e.target.id === "guestSearch") { const q = e.target.value.trim().toLowerCase(); const b = state.bookings.find((x) => x.name.toLowerCase() === q || `bk-${x.id}` === q || String(x.id) === q || (x.phone && String(x.phone).toLowerCase() === q)) || (state.guests || []).find((x) => x.name.toLowerCase() === q || (x.phone && String(x.phone).toLowerCase() === q)); if (b) fillBookingGuest(b); } });
+document.addEventListener("change", (e) => { if (e.target.id === "f_room") { const r = state.rooms.find((x) => x.id === +e.target.value); if (r) $("#bf").elements.rate.value = r.rate; refreshBookingForm(); } if (e.target.closest("#bf")) refreshBookingForm(); if (e.target.closest("#guestForm")) ctx.refreshGuestForm(); if (e.target.closest("#roomForm")) ctx.refreshRoomForm(); if (e.target.id === "bookingSort") { ui.bookingSort = e.target.value; render(); } if (e.target.id === "guestNationality") { ui.guestNationality = e.target.value; render(); } if (e.target.id === "guestSort") { ui.guestSort = e.target.value; render(); } if (e.target.id === "roomTypeFilter") { ui.roomType = e.target.value; ui.roomDirectoryPage = ui.roomCalendarPage = 1; render(); } if (e.target.id === "roomSort") { ui.roomSort = e.target.value; ui.roomDirectoryPage = 1; render(); } });
+document.addEventListener("submit", (e) => { if (e.target.id === "bf") { e.preventDefault(); saveBookingForm(); } if (e.target.id === "guestForm") { e.preventDefault(); saveGuest(); } if (e.target.id === "roomForm") { e.preventDefault(); saveRoom(); } });
+$("#search").addEventListener("input", (e) => { ui.search = e.target.value; ui.roomDirectoryPage = ui.roomCalendarPage = 1; runSearch(); if (["bookings", "guests", "rooms"].includes(ui.page)) render(); });
 $("#search").addEventListener("focus", runSearch);
 $("#today").addEventListener("change", (e) => { if (e.target.value) { ui.today = e.target.value; render(); } });
 $("#month").addEventListener("change", (e) => { if (e.target.value) { ui.month = e.target.value; render(); } });

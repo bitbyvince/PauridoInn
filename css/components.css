@@ -408,6 +408,26 @@
       .booking-form-card .fields {
         gap: 12px 10px;
       }
+      .room-form-layout .booking-editor-main { gap: 12px; }
+      .room-form-layout .booking-form-card { padding: 16px; }
+      .room-form-layout .input[readonly] { background: var(--table-head); color: var(--text-2); }
+      .room-form-layout .booking-form-card textarea.input { min-height: 62px; height: 62px; }
+      .room-summary-card { padding: 16px; }
+      .room-summary-card .summary-list { gap: 8px; }
+      .room-summary-card .summary-list div { font-size: 13px; }
+      .room-summary-card .summary-list dd { max-width: 62%; overflow-wrap: anywhere; }
+      .room-summary-note { margin: 10px 0; padding: 9px 10px; font-size: 12px; }
+      .room-status-line { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+      .room-status-line > span:last-child { color: var(--text-2); }
+      .room-maintenance-check { display: flex; align-items: flex-start; gap: 9px; margin: 10px 0 12px; }
+      .room-maintenance-check input { margin: 2px 0 0; }
+      .room-maintenance-check input:disabled + span { opacity: .65; }
+      .room-maintenance-check input:disabled { cursor: not-allowed; }
+      .room-maintenance-check strong, .room-maintenance-check small { display: block; }
+      .room-maintenance-check strong { font-size: 13px; font-weight: 600; }
+      .room-maintenance-check small { color: var(--muted); font-size: 12px; }
+      .room-date-field { max-width: 280px; }
+      .room-form-layout .msg { margin: 10px 0; }
       .booking-form-card .help {
         margin: 4px 0 0;
         font-size: 12px;
@@ -550,33 +570,39 @@
       /* room availability */
       .legend {
         display: flex;
-        gap: 14px;
+        gap: 16px;
         flex-wrap: wrap;
-        font-size: 12px;
+        font-size: 14px;
         color: var(--muted);
       }
       .legend span::before {
         content: "";
         display: inline-block;
-        width: 10px;
-        height: 10px;
-        border-radius: 3px;
-        margin-right: 6px;
-        vertical-align: -1px;
-        border: 1.5px solid;
+        width: 14px;
+        height: 14px;
+        border-radius: 5px;
+        margin-right: 8px;
+        vertical-align: -3px;
+        border: 1px solid;
       }
       .legend .av::before {
         border-color: var(--green);
+        background: var(--green-bg);
       }
       .legend .rs::before {
-        border-color: #c98f1d;
+        border-color: var(--amber);
+        background: var(--amber-bg);
       }
       .legend .oc::before {
         border-color: var(--blue);
+        background: var(--blue-bg);
       }
       .legend .mt::before {
         border-color: var(--grey);
+        background: var(--grey-bg);
       }
+      .legend .legend-hint { font-size: 12px; }
+      .legend .legend-hint::before { display: none; }
       .type-label {
         font-size: 12px;
         font-weight: 600;
@@ -626,6 +652,49 @@
       .room:hover {
         filter: brightness(0.96);
       }
+      /* Rooms screen */
+      .room-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+      .room-stat { min-width: 0; }
+      .room-stat .value { display: block; margin: 2px 0; }
+      .room-stat .note { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .room-inventory, .room-directory, .availability-panel { padding: 16px; margin-bottom: 14px; }
+      .room-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+      .room-panel-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+      .room-panel-head > span, .room-panel-head > div > span { color: var(--muted); font-size: 12px; }
+      .room-panel-head .legend { font-size: 14px; gap: 14px; }
+      .room-panel-head .legend .legend-hint { font-size: 12px; }
+      .room-toolbar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+      .room-toolbar .booking-tabs { margin-right: auto; }
+      .room-toolbar .booking-sort select { height: 36px; min-width: 122px; font-size: 12px; }
+      .room-add { height: 36px; color: var(--primary); border-color: var(--primary); }
+      .room-directory .table-wrap { overflow-x: auto; }
+      .room-table { min-width: 850px; }
+      .room-table th, .room-table td { padding: 11px 8px; }
+      .room-table td { white-space: nowrap; }
+      .room-table td:first-child, .room-table td:nth-child(5), .room-table td:nth-child(6) { white-space: normal; }
+      .room-table .subline { display: block; margin-top: 2px; }
+      .room-row-actions { display: flex; align-items: center; gap: 6px; }
+      .room-row-actions .btn { white-space: nowrap; }
+      .room-pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; color: var(--muted); font-size: 12px; }
+      .room-pagination > div { display: flex; align-items: center; gap: 10px; }
+      .room-pagination .btn { min-width: 32px; padding: 0 6px; }
+      .room-pagination .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .availability-panel .room-panel-head { align-items: flex-start; }
+      .availability-grid { display: grid; gap: 6px; min-width: 690px; }
+      .availability-panel { overflow-x: auto; }
+      .availability-row { display: grid; grid-template-columns: 84px repeat(7, minmax(62px, 1fr)); gap: 6px; align-items: center; }
+      .availability-head { color: var(--muted); font-size: 11px; text-align: center; margin-bottom: 2px; }
+      .availability-head > div { background: var(--table-head); padding: 6px 3px; border-radius: 6px; }
+      .availability-head > div:first-child { text-align: left; background: transparent; }
+      .availability-room strong, .availability-room small { display: block; }
+      .availability-room { font-size: 12px; }
+      .availability-room small { color: var(--muted); font-size: 10px; }
+      .availability-cell { height: 28px; min-width: 0; overflow: hidden; border: 0; border-radius: 6px; font-size: 10px; white-space: nowrap; text-overflow: ellipsis; }
+      .availability-cell.Available { background: var(--green-bg); color: var(--green); }
+      .availability-cell.Occupied { background: var(--blue-bg); color: var(--blue); }
+      .availability-cell.Reserved { background: var(--amber-bg); color: var(--amber); }
+      .availability-cell.Maintenance { background: var(--grey-bg); color: var(--grey); }
+      .availability-cell:hover { filter: brightness(.97); }
       /* today's activity */
       .act-title {
         font-size: 11px;

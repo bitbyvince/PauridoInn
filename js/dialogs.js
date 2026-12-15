@@ -248,6 +248,7 @@ ${
     function bookingDialog(id, roomId, guestName) {
       if (modal.open) closeModal();
       ui.guestEditor = null;
+      ui.roomEditor = null;
       const old = state.bookings.find((b) => b.id === id);
       const room =
         state.rooms.find((r) => r.id === roomId) ||
@@ -358,8 +359,10 @@ ${
       const validDates = !!d.start && !!d.end && d.end > d.start;
       const conflict =
         validDates && bookingConflict(d, ui.bookingEditor.id);
+      const maxGuests = room?.capacity || roomCapacity[room?.type] || 20;
+      const overCapacity = !!room && g > maxGuests;
       const valid =
-        !!d.name.trim() && validDates && g > 0 && d.rate >= 0 && !conflict;
+        !!d.name.trim() && validDates && g > 0 && d.rate >= 0 && !conflict && !overCapacity;
       const set = (selector, value) => {
         const el = $(selector);
         if (el) el.textContent = value;
@@ -387,15 +390,21 @@ ${
       if (hint)
         hint.innerHTML = conflict
           ? `${icon("alert", "sm")} Room unavailable for selected dates`
+          : overCapacity
+            ? `${icon("alert", "sm")} Room capacity is ${maxGuests} guest${maxGuests === 1 ? "" : "s"}`
           : `${icon("check", "sm")} Available for selected dates`;
       const availability = $("#avail");
       availability.className = conflict
         ? "msg bad"
+        : overCapacity
+          ? "msg bad"
         : !validDates
           ? "msg info"
           : "msg ok";
       availability.innerHTML = conflict
         ? `${icon("alert", "sm")}<span>Room ${d.room} is already booked for these dates.</span>`
+        : overCapacity
+          ? `${icon("alert", "sm")}<span>Room ${d.room} allows up to ${maxGuests} guests. Reduce the guest count or select another room.</span>`
         : !validDates
           ? `${icon("info", "sm")}<span>Choose a valid check-in and check-out date.</span>`
           : `${icon("check", "sm")}<span>Room ${d.room} is free on these dates.</span>`;
@@ -408,7 +417,7 @@ ${
       const error = $("#bookingError");
       if (!refreshBookingForm()) {
         error.hidden = false;
-        error.innerHTML = `${icon("alert", "sm")}<span>Enter a guest name, valid dates, at least one guest, and an available room.</span>`;
+        error.innerHTML = `${icon("alert", "sm")}<span>Enter a guest name, valid dates, at least one guest, and a room that is available and has enough capacity.</span>`;
         return;
       }
       const d = bookingFormRead(),
@@ -475,56 +484,124 @@ ${
       modal.classList.add("manage-dialog");
     }
 
-    /* ---- room dialog (from the availability grid) ---- */
-    function roomDialog(id) {
-      const r = state.rooms.find((x) => x.id === id),
-        st = roomStatus(r);
-      const cur = state.bookings.find(
-        (b) => b.room === id && stay(b, ui.today),
-      );
-      show(`${dlgHead("Room " + id, pill(st))}
-<p class="dlg-sub"><span>${cur ? `${esc(cur.name)} · until ${fmtShort(cur.end)}` : st === "Maintenance" ? "Not available for booking." : "No guest in the room today."}</span></p>
-<form id="rf"><div class="fields">
-  <div><label class="fl" for="r_type">Room type</label><select class="input" id="r_type" name="type">${["Standard", "Deluxe", "Family"].map((t) => `<option ${t === r.type ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-  <div><label class="fl" for="r_rate">Daily rate</label><input class="input" id="r_rate" name="rate" type="number" min="0" required value="${r.rate}"></div>
-</div>
-<label class="check"><input type="checkbox" name="maintenance" ${r.maintenance ? "checked" : ""}> Under maintenance</label>
-<div class="msg bad" id="err" hidden></div>
-<div class="dlg-actions"><button type="button" class="btn" data-action="new-booking" data-room="${id}" ${r.maintenance ? "disabled" : ""}>${icon("plus", "sm")}New booking</button>
-  <div class="right"><button type="button" class="btn" data-action="close">Close</button><button class="btn primary">Save room</button></div></div></form>`);
-      $("#rf").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const f = e.target.elements;
-        if (
-          f.maintenance.checked &&
-          state.bookings.some(
-            (b) =>
-              b.room === id &&
-              ["Reserved", "Checked-in"].includes(b.status) &&
-              b.end > ui.today,
-          )
-        ) {
-          const err = $("#err");
-          err.innerHTML =
-            icon("alert", "sm") +
-            "<span>Resolve the active reservation or stay first.</span>";
-          err.hidden = false;
-          return;
-        }
-        Object.assign(r, {
-          type: f.type.value,
-          rate: +f.rate.value,
-          maintenance: f.maintenance.checked,
-        });
-        save();
-        closeModal();
-        render();
-        toast(`Room ${id} updated`);
-      });
+    /* ---- room editor page ---- */
+    const roomCapacity = { Standard: 3, Deluxe: 4, Family: 6 };
+    function roomDialog(id, isNew = false) {
+      const room = state.rooms.find((x) => x.id === id);
+      const source = room || { id, type: "Standard", rate: 2500, capacity: 3, maintenance: false, notes: "", maintenanceUntil: "" };
+      ui.bookingEditor = null;
+      ui.guestEditor = null;
+      ui.page = "rooms";
+      ui.roomEditor = { id, isNew, data: { type: source.type, rate: source.rate, capacity: source.capacity || roomCapacity[source.type] || 3, maintenance: !!source.maintenance, maintenanceUntil: source.maintenanceUntil || "", notes: source.notes || "" } };
+      render();
+    }
+    function roomFormRead() {
+      const form = $("#roomForm");
+      return { type: form.elements.namedItem("type").value, rate: +form.elements.namedItem("rate").value || 0, capacity: +form.elements.namedItem("capacity").value || 0, maintenance: form.elements.namedItem("maintenance").checked, maintenanceUntil: form.elements.namedItem("maintenanceUntil").value, notes: form.elements.namedItem("notes").value.trim() };
+    }
+    function roomFormStatus(roomId, maintenance) {
+      if (maintenance) return "Maintenance";
+      if (state.bookings.some((booking) => booking.room === roomId && stay(booking, ui.today))) return "Occupied";
+      if (state.bookings.some((booking) => booking.room === roomId && booking.status === "Reserved" && booking.start <= ui.today && ui.today < booking.end)) return "Reserved";
+      return "Available";
+    }
+    function roomMaintenanceConflict(roomId) {
+      return state.bookings.some((booking) => booking.room === roomId && ["Reserved", "Checked-in"].includes(booking.status) && booking.end > ui.today);
+    }
+    function refreshRoomForm() {
+      const editor = ui.roomEditor;
+      if (!editor || !$("#roomForm")) return;
+      const d = roomFormRead();
+      Object.assign(editor.data, d);
+      const status = roomFormStatus(editor.id, d.maintenance);
+      const stayCount = state.bookings.filter((b) => b.room === editor.id && b.start.slice(0, 7) === ui.month && b.status !== "Cancelled").length;
+      const next = state.bookings.filter((b) => b.room === editor.id && b.status === "Reserved" && b.start >= ui.today).sort((a, b) => a.start.localeCompare(b.start))[0];
+      $("#roomSummaryType").textContent = d.type;
+      $("#roomSummaryCapacity").textContent = d.capacity;
+      $("#roomSummaryRate").textContent = money(d.rate);
+      $("#roomSummaryStatus").innerHTML = pill(status);
+      $("#roomSummaryNotes").textContent = d.notes || (d.maintenance ? "Maintenance" : "None");
+      $("#roomSummaryStays").textContent = stayCount;
+      $("#roomSummaryArrival").textContent = next ? fmtShort(next.start) + ` ${next.start.slice(0, 4)}` : "None";
+      $("#roomStatusCurrent").innerHTML = pill(status);
+      const current = state.bookings.find((b) => b.room === editor.id && stay(b, ui.today));
+      $("#roomStatusReservation").textContent = next ? `Reserved from ${fmtShort(next.start)} · ${next.name} (BK-${next.id})` : current ? `Occupied by ${current.name}` : "No upcoming reservations";
+      $("#roomMaintenanceDate").disabled = !d.maintenance;
+      const error = $("#roomFormError");
+      const hasConflict = roomMaintenanceConflict(editor.id);
+      const maintenanceToggle = $("#roomMaintenance");
+      maintenanceToggle.disabled = hasConflict && !d.maintenance;
+      error.innerHTML = hasConflict
+        ? d.maintenance
+          ? `${icon("alert", "sm")}<span><strong>Resolve active reservations first.</strong><br>Room ${editor.id} has a reservation or active stay. Cancel or move it before keeping the room in maintenance.</span>`
+          : `${icon("alert", "sm")}<span><strong>Maintenance is unavailable.</strong><br>Room ${editor.id} has a reservation or active stay. Resolve it before placing the room in maintenance.</span>`
+        : "";
+      error.hidden = !hasConflict;
+    }
+    function roomFormView() {
+      const editor = ui.roomEditor;
+      const d = editor.data;
+      const current = state.bookings.find((b) => b.room === editor.id && stay(b, ui.today));
+      const next = state.bookings.filter((b) => b.room === editor.id && b.status === "Reserved" && b.start >= ui.today).sort((a, b) => a.start.localeCompare(b.start))[0];
+      const status = roomFormStatus(editor.id, d.maintenance);
+      const stayCount = state.bookings.filter((b) => b.room === editor.id && b.start.slice(0, 7) === ui.month && b.status !== "Cancelled").length;
+      const arrival = next ? fmtShort(next.start) + ` ${next.start.slice(0, 4)}` : "None";
+      const bookingAction = `<button type="button" class="btn" data-action="new-booking" data-room="${editor.id}" ${d.maintenance || editor.isNew ? "disabled" : ""}>New booking</button>`;
+      return `<a class="booking-back" href="#/rooms" data-action="room-cancel">${icon("arrow-left", "sm")}Back to rooms</a>
+        <form id="roomForm" class="booking-editor-layout room-form-layout" novalidate><div class="booking-editor-main">
+          <section class="panel booking-form-card"><h2>Room details</h2><p class="section-help">Saved once and used for new bookings and reports.</p>
+            <div class="fields"><div><label class="fl" for="roomNumber">Room number</label><input class="input readonly" id="roomNumber" value="Room ${editor.id}" readonly><p class="help">Fixed. Room numbers can't be changed.</p></div>
+              <div><label class="fl" for="roomCapacity">Maximum guests</label><input class="input" id="roomCapacity" name="capacity" type="number" min="1" max="20" required value="${d.capacity}"></div>
+              <div><label class="fl" for="roomType">Room type</label><select class="input" id="roomType" name="type">${["Standard", "Deluxe", "Family"].map((type) => `<option ${type === d.type ? "selected" : ""}>${type}</option>`).join("")}</select></div>
+              <div><label class="fl" for="roomRate">Daily rate (₱)</label><input class="input" id="roomRate" name="rate" type="number" min="0" required value="${d.rate}"></div>
+            </div>
+          </section>
+          <section class="panel booking-form-card"><h2>Status</h2><p class="section-help">Only Maintenance is set by hand. Available, Reserved and Occupied come from bookings.</p>
+            <div class="room-status-line"><span>Current status</span><span id="roomStatusCurrent">${pill(status)}</span><span id="roomStatusReservation">${next ? `Reserved from ${fmtShort(next.start)} · ${esc(next.name)} (BK-${next.id})` : current ? `Occupied by ${esc(current.name)}` : "No upcoming reservations"}</span></div>
+            <label class="check room-maintenance-check"><input type="checkbox" id="roomMaintenance" name="maintenance" ${d.maintenance ? "checked" : ""} ${roomMaintenanceConflict(editor.id) && !d.maintenance ? "disabled" : ""}><span><strong>Maintenance</strong><small>Takes the room out of service so it can't be booked.</small></span></label>
+            <div id="roomFormError" class="msg bad" hidden></div>
+            <div class="room-date-field"><label class="fl" for="roomMaintenanceDate">Back in service (on maintenance only)</label><input class="input" id="roomMaintenanceDate" name="maintenanceUntil" type="date" value="${esc(d.maintenanceUntil)}" ${d.maintenance ? "" : "disabled"}></div>
+          </section>
+          <section class="panel booking-form-card"><h2>Notes</h2><label class="fl" for="roomNotes">Room notes</label><textarea class="input" id="roomNotes" name="notes" placeholder="Reason for maintenance, repairs needed, or anything housekeeping and the front desk should know about this room.">${esc(d.notes)}</textarea></section>
+        </div><aside class="panel booking-summary-card room-summary-card"><h2>Room summary</h2><dl class="summary-list"><div><dt>Room</dt><dd>Room ${editor.id}</dd></div><div><dt>Type</dt><dd id="roomSummaryType">${esc(d.type)}</dd></div><div><dt>Max guests</dt><dd id="roomSummaryCapacity">${d.capacity}</dd></div><div><dt>Rate per night</dt><dd id="roomSummaryRate">${money(d.rate)}</dd></div><div><dt>Status</dt><dd id="roomSummaryStatus">${pill(status)}</dd></div><div><dt>Notes</dt><dd id="roomSummaryNotes">${esc(d.notes || (d.maintenance ? "Maintenance" : "None"))}</dd></div></dl><div class="summary-divider"></div><dl class="summary-list"><div><dt>Stays this month</dt><dd id="roomSummaryStays">${stayCount}</dd></div><div><dt>Next arrival</dt><dd id="roomSummaryArrival">${arrival}</dd></div></dl>
+            <div class="msg ok room-summary-note">Status comes from bookings. Only Maintenance is set by hand.</div><div class="msg info room-summary-note">Type, capacity and rate feed new bookings and the daily and monthly reports. Changes apply to future records.</div>
+            <div class="booking-summary-actions"><button class="btn primary" type="submit">Save room</button>${bookingAction}<button class="btn" type="button" data-action="room-cancel">Cancel</button></div>
+          </aside></form>`;
+    }
+    function saveRoom() {
+      const editor = ui.roomEditor;
+      if (!editor) return;
+      const d = roomFormRead();
+      if (!d.type || d.rate <= 0 || d.capacity < 1 || d.capacity > 20) {
+        const error = $("#roomFormError");
+        error.innerHTML = `${icon("alert", "sm")}<span>Enter a room type, a positive rate, and a maximum guest count from 1 to 20.</span>`;
+        error.hidden = false;
+        return;
+      }
+      const conflict = d.maintenance && roomMaintenanceConflict(editor.id);
+      if (conflict) {
+        const error = $("#roomFormError");
+        error.innerHTML = `${icon("alert", "sm")}<span><strong>Resolve active reservations first.</strong><br>Room ${editor.id} has a reservation or active stay. Cancel or move it before putting the room in maintenance.</span>`;
+        error.hidden = false;
+        return;
+      }
+      const room = state.rooms.find((x) => x.id === editor.id);
+      const record = { id: editor.id, ...d };
+      if (room) Object.assign(room, record); else state.rooms.push(record);
+      if (editor.isNew) {
+        ui.roomFilter = ui.roomType = "All";
+        ui.roomDirectoryPage = ui.roomCalendarPage = Math.ceil(state.rooms.length / 10);
+      }
+      save();
+      ui.roomEditor = null;
+      ui.page = "rooms";
+      render();
+      toast(`Room ${editor.id} saved`);
     }
 
     function guestDialog(name) {
       ui.bookingEditor = null;
+      ui.roomEditor = null;
       const profile = (state.guests || []).find((guest) => guest.name.toLowerCase() === String(name || "").toLowerCase());
       const previous = state.bookings.filter((booking) => booking.name.toLowerCase() === String(name || "").toLowerCase()).sort((a, b) => b.start.localeCompare(a.start))[0];
       const existing = profile || previous || {};
@@ -677,5 +754,5 @@ ${
       modal.classList.add("guest-profile-dialog");
     }
 
-    return { show, closeModal, toast, quickDialog, manage, transition, doCancel, bookingDialog, bookingFormView, bookingFormRead, fillBookingGuest, refreshBookingForm, saveBookingForm, roomDialog, guestDialog, guestFormView, guestFormRead, refreshGuestForm, saveGuest, useExistingGuest, allowDuplicateGuest, viewGuest };
+    return { show, closeModal, toast, quickDialog, manage, transition, doCancel, bookingDialog, bookingFormView, bookingFormRead, fillBookingGuest, refreshBookingForm, saveBookingForm, roomDialog, roomFormView, roomFormRead, refreshRoomForm, saveRoom, guestDialog, guestFormView, guestFormRead, refreshGuestForm, saveGuest, useExistingGuest, allowDuplicateGuest, viewGuest };
 }

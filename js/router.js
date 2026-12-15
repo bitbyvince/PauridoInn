@@ -34,7 +34,7 @@ export function createRouter(ctx) {
         items.map(([k, label]) => [k, { label, group: g }]),
       ),
     );
-    const BUILT = new Set(["dashboard", "bookings", "guests"]);
+    const BUILT = new Set(["dashboard", "bookings", "guests", "rooms"]);
 
     function renderNav() {
       $("#nav").innerHTML = NAV.map(
@@ -46,14 +46,16 @@ export function createRouter(ctx) {
     }
     function renderHeader() {
       const p = PAGES[ui.page];
-      $("#crumb").textContent = ui.guestEditor
-        ? "Front Desk / Guests"
+      $("#crumb").textContent = ui.roomEditor
+        ? "Front Desk / Rooms"
+        : ui.guestEditor ? "Front Desk / Guests"
         : ui.bookingEditor ? "Front Desk / Bookings" : p.group;
-      $("#pageTitle").textContent = ui.guestEditor
-        ? ui.guestEditor.id ? "Edit guest" : "New guest"
+      $("#pageTitle").textContent = ui.roomEditor
+        ? ui.roomEditor.isNew ? "New room" : "Edit room"
+        : ui.guestEditor ? ui.guestEditor.id ? "Edit guest" : "New guest"
         : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label;
       $("#brandName").textContent = state.name;
-      document.title = `${ui.guestEditor ? (ui.guestEditor.id ? "Edit guest" : "New guest") : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label} | ${state.name}`;
+      document.title = `${ui.roomEditor ? (ui.roomEditor.isNew ? "New room" : "Edit room") : ui.guestEditor ? (ui.guestEditor.id ? "Edit guest" : "New guest") : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label} | ${state.name}`;
       $("#today").value = ui.today;
       $("#month").value = ui.month;
     }
@@ -61,6 +63,7 @@ export function createRouter(ctx) {
       const k = (location.hash.match(/^#\/(\w+)/) || [])[1];
       ui.bookingEditor = null;
       ui.guestEditor = null;
+      ui.roomEditor = null;
       ui.page = PAGES[k] ? k : "bookings";
       document.body.classList.remove("nav-open");
       render();
@@ -68,14 +71,16 @@ export function createRouter(ctx) {
     function render() {
       renderNav();
       renderHeader();
-      $("#view").innerHTML = ui.guestEditor
-        ? ctx.guestFormView()
+      $("#view").innerHTML = ui.roomEditor
+        ? ctx.roomFormView()
+        : ui.guestEditor ? ctx.guestFormView()
         : ui.bookingEditor ? ctx.bookingFormView()
         : BUILT.has(ui.page)
           ? VIEWS[ui.page]()
           : placeholder();
       if (ui.bookingEditor) ctx.refreshBookingForm();
       if (ui.guestEditor) ctx.refreshGuestForm();
+      if (ui.roomEditor) ctx.refreshRoomForm();
     }
     function placeholder() {
       const p = PAGES[ui.page];
