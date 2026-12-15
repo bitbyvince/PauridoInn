@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Paurido Inn | Booking System</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font: 14px system-ui;
+      color: #20334d;
+      background: #f4f7fb;
+    }
+    aside {
+      position: fixed;
+      width: 220px;
+      inset: 0 auto 0 0;
+      background: #142842;
+      color: white;
+      padding: 24px 15px;
+    }
+    aside h2 {
+      margin: 0 0 6px;
+    }
+    aside small {
+      color: #aabbd0;
+    }
+    nav {
+      margin-top: 30px;
+    }
+    nav button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      color: #c8d7e9;
+      border: 0;
+      padding: 13px;
+      border-radius: 8px;
+      margin: 3px 0;
+    }
+    nav button.active {
+      background: #2868ce;
+      color: white;
+    }
+    main {
+      margin-left: 220px;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #dce5ef;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+    }
+    article {
+      padding: 26px;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0;
+    }
+    h3 {
+      margin: 0 0 15px;
+    }
+    p {
+      color: #687b91;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #d8e2ee;
+      background: white;
+      color: #24456c;
+      border-radius: 7px;
+      padding: 9px 13px;
+    }
+    .primary {
+      background: #2868ce;
+      color: white;
+      border-color: #2868ce;
+    }
+    input,
+    select {
+      padding: 10px;
+      border: 1px solid #d8e2ee;
+      border-radius: 7px;
+      background: white;
+      max-width: 100%;
+    }
+    label {
+      display: block;
+      color: #65768b;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .cards,
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .cols {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+    .card,
+    .panel {
+      background: white;
+      border: 1px solid #e0e7ef;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .metric {
+      font-size: 29px;
+      font-weight: 700;
+      margin-top: 9px;
+    }
+    .muted {
+      color: #718198;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .rooms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+      gap: 9px;
+    }
+    .room {
+      padding: 15px 5px;
+      font-weight: 700;
+    }
+    .room small {
+      display: block;
+      font-weight: 400;
+      margin-top: 4px;
+    }
+    .Available {
+      background: #e4f5eb;
+      color: #25794d;
+    }
+    .Reserved {
+      background: #fff0d4;
+      color: #906210;
+    }
+    .Occupied,
+    .Checked-in {
+      background: #e0edff;
+      color: #255db3;
+    }
+    .Maintenance,
+    .Checked-out {
+      background: #edf0f4;
+      color: #65758a;
+    }
+    .Cancelled {
+      background: #ffe6e8;
+      color: #a33343;
+    }
+    .pill {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+    th,
+    td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #e6edf4;
+    }
+    th {
+      background: #f2f5f9;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    dialog {
+      border: 0;
+      border-radius: 14px;
+      padding: 25px;
+      width: 540px;
+      max-width: 95vw;
+      box-shadow: 0 16px 60px #14284244;
+    }
+    dialog::backdrop {
+      background: #14284280;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    .fields input,
+    .fields select {
+      width: 100%;
+    }
+    .notice {
+      background: #e8f1ff;
+      padding: 12px;
+      border-radius: 8px;
+      color: #335e99;
+    }
+    .error {
+      color: #b22;
+    }
+    .task {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid #edf1f5;
+      padding: 13px;
+    }
+    .bar {
+      height: 9px;
+      background: #e7edf5;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .bar div {
+      height: 100%;
+      background: #2868ce;
+    }
+    .chart {
+      display: flex;
+      height: 140px;
+      gap: 12px;
+      align-items: end;
+    }
+    .chart div {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+    }
+    .chart i {
+      display: block;
+      background: #4686dd;
+      border-radius: 5px 5px 0 0;
+      margin: 4px 0;
+    }
+    @media (max-width: 700px) {
+      aside {
+        position: static;
+        width: auto;
+        padding: 14px;
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+        margin-top: 12px;
+      }
+      nav button {
+        white-space: nowrap;
+        width: auto;
+      }
+      main {
+        margin: 0;
+      }
+      article,
+      header {
+        padding: 15px;
+      }
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cols {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <aside>
+    <h2>◈ Paurido Inn</h2>
+    <small>Accommodation management</small>
+    <nav id="nav"></nav>
+  </aside>
+  <main>
+    <header>
+      <span id="crumb"></span><span class="muted">● Interactive demo</span>
+    </header>
+    <article id="view"></article>
+  </main>
+  <dialog id="modal"></dialog>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      esc = (x) =>
+        String(x ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        ),
+      money = (x) => "₱" + Number(x).toLocaleString("en-PH"),
+      pages = [
+        "Dashboard",
+        "Bookings",
+        "Rooms",
+        "Guests",
+        "Rates & Charges",
+        "Daily Records",
+        "Monthly Records",
+        "DOT Reports",
+        "Settings",
+        "Intern Tasks",
+      ];
+    let page = "Dashboard",
+      today = "2026-12-07",
+      month = "2026-12",
+      report = "DAE2",
+      filter = "All",
+      search = "";
+    const tasks = [
+      "Review original Excel fields and formulas",
+      "Refine responsive interface and navigation",
+      "Implement booking lifecycle",
+      "Prevent room booking overlaps",
+      "Validate nationality, residency and guest counts",
+      "Implement room rates and billing",
+      "Automate daily records and month-end carryover",
+      "Validate monthly statistics",
+      "Recreate DAE2 official format",
+      "Recreate DAE-1B official format",
+      "Implement report exports",
+      "Add authentication and audit trail",
+      "Test booking and reporting edge cases",
+      "Prepare documentation and final demo",
+    ];
+    let seed = {
+      name: "Paurido Inn",
+      rooms: Array.from({ length: 30 }, (_, i) => ({
+        id: i + 1,
+        type: i < 10 ? "Standard" : i < 24 ? "Deluxe" : "Family",
+        rate: i < 10 ? 2500 : i < 24 ? 3500 : 5000,
+        maintenance: i === 29,
+      })),
+      bookings: [
+        {
+          id: 1001,
+          name: "Juan Dela Cruz",
+          room: 3,
+          start: "2026-12-07",
+          end: "2026-12-09",
+          nation: "Filipino",
+          residence: "Philippines",
+          female: 1,
+          male: 1,
+          rate: 2500,
+          status: "Checked-in",
+          actualIn: "2026-12-07",
+        },
+        {
+          id: 1002,
+          name: "Maria Santos",
+          room: 7,
+          start: "2026-12-06",
+          end: "2026-12-09",
+          nation: "Filipino",
+          residence: "Philippines",
+          female: 2,
+          male: 1,
+          rate: 2500,
+          status: "Checked-in",
+          actualIn: "2026-12-06",
+        },
+        {
+          id: 1003,
+          name: "Daniel Kim",
+          room: 12,
+          start: "2026-12-03",
+          end: "2026-12-05",
+          nation: "South Korean",
+          residence: "South Korea",
+          female: 1,
+          male: 1,
+          rate: 3500,
+          status: "Checked-out",
+          actualIn: "2026-12-03",
+          actualOut: "2026-12-05",
+        },
+        {
+          id: 1004,
+          name: "Ana Reyes",
+          room: 18,
+          start: "2026-12-08",
+          end: "2026-12-11",
+          nation: "Filipino",
+          residence: "Canada",
+          female: 1,
+          male: 0,
+          rate: 3500,
+          status: "Reserved",
+        },
+      ],
+      done: {},
+    };
+    let state = structuredClone(seed);
+    try {
+      state = JSON.parse(localStorage.getItem("paurido-demo-v1")) || state;
+    } catch (e) {}
+    function save() {
+      try {
+        localStorage.setItem("paurido-demo-v1", JSON.stringify(state));
+      } catch (e) {}
+    }
+    const nights = (a, b) =>
+        Math.max(0, Math.round((new Date(b) - new Date(a)) / 86400000)),
+      guests = (b) => +b.female + +b.male,
+      stay = (b, d) =>
+        b.status !== "Cancelled" &&
+        b.actualIn &&
+        b.actualIn <= d &&
+        d < (b.actualOut || b.end),
+      status = (r) =>
+        r.maintenance
+          ? "Maintenance"
+          : state.bookings.some((b) => b.room === r.id && stay(b, today))
+            ? "Occupied"
+            : state.bookings.some(
+                  (b) =>
+                    b.room === r.id &&
+                    b.status === "Reserved" &&
+                    b.start <= today &&
+                    today < b.end,
+                )
+              ? "Reserved"
+              : "Available",
+      count = (s) => state.rooms.filter((r) => status(r) === s).length,
+      daily = (d) => {
+        let bs = state.bookings.filter((b) => stay(b, d)),
+          a = state.bookings.filter(
+            (b) => b.actualIn === d && b.status !== "Cancelled",
+          ),
+          o = state.bookings.filter((b) => b.actualOut === d);
+        return [
+          d,
+          a.reduce((s, b) => s + guests(b), 0),
+          o.reduce((s, b) => s + guests(b), 0),
+          bs.reduce((s, b) => s + guests(b), 0),
+          new Set(bs.map((b) => b.room)).size,
+          bs.reduce((s, b) => s + b.rate, 0),
+        ];
+      },
+      days = () => new Date(+month.slice(0, 4), +month.slice(5), 0).getDate(),
+      rows = () =>
+        Array.from({ length: days() }, (_, i) =>
+          daily(month + "-" + String(i + 1).padStart(2, "0")),
+        ),
+      sum = (i) => rows().reduce((s, r) => s + r[i], 0),
+      occ = () =>
+        ((100 * sum(4)) / (days() * state.rooms.length)).toFixed(2) + "%";
+    const card = (l, v) =>
+        `<div class="card"><span class="muted">${l}</span><div class="metric">${v}</div></div>`,
+      panel = (h, b) => `<div class="panel"><h3>${h}</h3>${b}</div>`,
+      table = (h, r) =>
+        `<div class="scroll"><table><thead><tr>${h.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${r.map((a) => `<tr>${a.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("") || "<tr><td>No records</td></tr>"}</tbody></table></div>`,
+      btn = (t, a, c = "") =>
+        `<button class="${c}" onclick="${a}">${t}</button>`,
+      grid = () =>
+        `<div class="rooms">${state.rooms.map((r) => `<button class="room ${status(r)}" onclick="roomEdit(${r.id})">${String(r.id).padStart(2, "0")}<small>${status(r)}</small></button>`).join("")}</div>`,
+      bookingTable = (bs) =>
+        table(
+          [
+            "Booking",
+            "Guest",
+            "Room",
+            "Arrival",
+            "Departure",
+            "Guests",
+            "Estimate",
+            "Status",
+            "",
+          ],
+          bs.map((b) => [
+            "BK-" + b.id,
+            esc(b.name),
+            b.room,
+            b.start,
+            b.end,
+            guests(b),
+            money(b.rate * nights(b.start, b.end)),
+            `<span class="pill ${b.status}">${b.status}</span>`,
+            btn("Manage", `manage(${b.id})`),
+          ]),
+        );
+    function go(p) {
+      page = p;
+      render();
+    }
+    function reportRows() {
+      if (report === "DAE2")
+        return [
+          ["Indicator", "Value"],
+          [
+            ["Establishment", esc(state.name)],
+            ["Reporting month", month],
+            ["Rooms", state.rooms.length],
+            ["Arrivals", sum(1)],
+            ["Guest nights", sum(3)],
+            ["Occupied room nights", sum(4)],
+            ["Occupancy", occ()],
+            [
+              "Guest nights / arrivals (illustrative)",
+              sum(1) ? (sum(3) / sum(1)).toFixed(2) : 0,
+            ],
+            [
+              "Persons per occupied room",
+              sum(4) ? (sum(3) / sum(4)).toFixed(2) : 0,
+            ],
+          ],
+        ];
+      if (report === "DAE-1B") {
+        let countries = [...new Set(state.bookings.map((b) => b.residence))];
+        return [
+          [
+            "Country of residence",
+            "Arrivals",
+            "Guest nights",
+            "Female arrivals",
+            "Male arrivals",
+          ],
+          countries.map((c) => {
+            let bs = state.bookings.filter(
+                (b) => b.residence === c && b.status !== "Cancelled",
+              ),
+              a = bs.filter((b) => b.actualIn?.startsWith(month));
+            return [
+              esc(c),
+              a.reduce((s, b) => s + guests(b), 0),
+              bs.reduce(
+                (s, b) =>
+                  s + rows().filter((r) => stay(b, r[0])).length * guests(b),
+                0,
+              ),
+              a.reduce((s, b) => s + +b.female, 0),
+              a.reduce((s, b) => s + +b.male, 0),
+            ];
+          }),
+        ];
+      }
+      return [
+        [
+          "Date",
+          "Arrivals",
+          "Departures",
+          "Guest nights",
+          "Occupied rooms",
+          "Room revenue",
+        ],
+        rows(),
+      ];
+    }
+    function render() {
+      document.title = state.name + " | Booking demo";
+      $("#nav").innerHTML = pages
+        .map(
+          (p) =>
+            `<button class="${p === page ? "active" : ""}" onclick="go('${p}')">${p}</button>`,
+        )
+        .join("");
+      $("#crumb").textContent = state.name + " / " + page;
+      let b = "",
+        metrics = `<div class="cards">${card("Total rooms", state.rooms.length)}${card("Occupied today", count("Occupied"))}${card("Available today", count("Available"))}${card("Monthly arrivals", sum(1))}${card("Room revenue", money(sum(5)))}</div>`;
+      if (page === "Dashboard")
+        b = `<div class="toolbar">${btn("+ New booking", "editBooking()", "primary")}${btn("View reports", "go('DOT Reports')")}</div>${metrics}<div class="cols">${panel("Room availability · " + today, grid())}${panel(
+          "Monthly overview",
+          `<p>Occupancy rate</p><div class="metric">${occ()}</div><div class="bar"><div style="width:${occ()}"></div></div><p>Guest nights: <b>${sum(3)}</b></p><h3>First 7 days · occupied rooms</h3><div class="chart">${rows()
+            .slice(0, 7)
+            .map(
+              (r, i) =>
+                `<div>${r[4]}<i style="height:${Math.max(3, (100 * r[4]) / Math.max(1, ...rows().map((x) => x[4])))}px"></i>${i + 1}</div>`,
+            )
+            .join("")}</div>`,
+        )}</div>${panel("Recent bookings", bookingTable(state.bookings.slice().reverse().slice(0, 6)))}`;
+      if (page === "Bookings")
+        b = `<div class="toolbar"><input placeholder="Search booking or guest" value="${esc(search)}" onchange="search=this.value;render()"><select onchange="filter=this.value;render()">${["All", "Reserved", "Checked-in", "Checked-out", "Cancelled"].map((s) => `<option ${s === filter ? "selected" : ""}>${s}</option>`).join("")}</select>${btn("+ New booking", "editBooking()", "primary")}</div>${panel("Booking register", bookingTable(state.bookings.filter((b) => (filter === "All" || b.status === filter) && `${b.name} ${b.id} ${b.room}`.toLowerCase().includes(search.toLowerCase()))))}`;
+      if (page === "Rooms")
+        b = `<div class="cards">${["Available", "Occupied", "Reserved", "Maintenance"].map((s) => card(s, count(s))).join("")}</div>${panel("Room inventory", grid())}${panel(
+          "Room directory",
+          table(
+            ["Room", "Type", "Rate", "Status", ""],
+            state.rooms.map((r) => [
+              r.id,
+              r.type,
+              money(r.rate),
+              status(r),
+              btn("Edit", `roomEdit(${r.id})`),
+            ]),
+          ),
+        )}`;
+      if (page === "Guests")
+        b = panel(
+          "Guest register",
+          table(
+            [
+              "Guest",
+              "Nationality",
+              "Residence",
+              "Female",
+              "Male",
+              "Room",
+              "Status",
+            ],
+            state.bookings.map((b) => [
+              esc(b.name),
+              esc(b.nation),
+              esc(b.residence),
+              b.female,
+              b.male,
+              b.room,
+              b.status,
+            ]),
+          ),
+        );
+      if (page === "Rates & Charges")
+        b =
+          panel(
+            "Room rates",
+            table(
+              ["Room", "Type", "Daily rate", ""],
+              state.rooms.map((r) => [
+                r.id,
+                r.type,
+                money(r.rate),
+                btn("Edit rate", `roomEdit(${r.id})`),
+              ]),
+            ),
+          ) +
+          panel(
+            "Estimated charges",
+            bookingTable(
+              state.bookings.filter((b) => b.status !== "Cancelled"),
+            ),
+          );
+      if (page === "Daily Records") {
+        let r = daily(today);
+        b =
+          `<div class="cards">${card("Arrivals", r[1])}${card("Departures", r[2])}${card("Guest nights", r[3])}${card("Occupied rooms", r[4])}</div>` +
+          panel(
+            "Daily stay record",
+            table(
+              ["Room", "Guest", "Nationality", "Guests", "Rate"],
+              state.bookings
+                .filter((b) => stay(b, today))
+                .map((b) => [
+                  b.room,
+                  esc(b.name),
+                  esc(b.nation),
+                  guests(b),
+                  money(b.rate),
+                ]),
+            ),
+          );
+      }
+      if (page === "Monthly Records")
+        b =
+          `<div class="cards">${card("Arrivals", sum(1))}${card("Guest nights", sum(3))}${card("Occupied room nights", sum(4))}${card("Occupancy", occ())}</div>` +
+          panel(
+            "Monthly record",
+            table(
+              [
+                "Date",
+                "Arrivals",
+                "Departures",
+                "Guest nights",
+                "Occupied rooms",
+                "Revenue",
+              ],
+              rows().map((r) => [...r.slice(0, 5), money(r[5])]),
+            ),
+          );
+      if (page === "DOT Reports") {
+        let [h, r] = reportRows();
+        b = `<div class="toolbar">${["DAE2", "DAE-1B", "Monthly Record"].map((x) => btn(x, `report='${x}';render()`, report === x ? "primary" : "")).join("")}${btn("Export CSV", "exportCSV()")}${btn("Print", "window.print()")}</div><p class="notice">Illustrative reporting preview. Official DOT format, classifications and formulas require validation.</p>${panel(report + " · " + month, table(h, r))}`;
+      }
+      if (page === "Settings")
+        b = panel(
+          "Establishment settings",
+          `<label>Establishment name</label><input id="est" value="${esc(state.name)}"> ${btn("Save", "state.name=document.getElementById('est').value;save();render()", "primary")}<hr><p>Reset the local demo to its original sample records.</p>${btn("Reset sample data", "resetDemo()")}`,
+        );
+      if (page === "Intern Tasks") {
+        let n = Object.values(state.done).filter(Boolean).length;
+        b = panel(
+          "Management validation checklist",
+          `<p>${n} of ${tasks.length} approved</p><div class="bar"><div style="width:${(100 * n) / tasks.length}%"></div></div>${tasks.map((t, i) => `<label class="task"><input type="checkbox" ${state.done[i] ? "checked" : ""} onchange="state.done[${i}]=this.checked;save();render()">${esc(t)}</label>`).join("")}`,
+        );
+      }
+      $("#view").innerHTML =
+        `<h1>${page}</h1><p>Manage your accommodation operations and reporting.</p><div class="toolbar"><label>Operational date <input type="date" value="${today}" onchange="today=this.value;render()"></label><label>Reporting month <input type="month" value="${month}" onchange="month=this.value;render()"></label></div>${b}`;
+    }
+    function show(html) {
+      let d = $("#modal");
+      d.innerHTML = html;
+      if (!d.open) d.showModal();
+    }
+    function closeModal() {
+      $("#modal").close();
+    }
+    function editBooking(id, room) {
+      let old = state.bookings.find((b) => b.id === id),
+        r =
+          state.rooms.find((r) => r.id === room) ||
+          state.rooms.find((r) => !r.maintenance),
+        b = old || {
+          name: "",
+          room: r.id,
+          start: today,
+          end: new Date(new Date(today).getTime() + 86400000)
+            .toISOString()
+            .slice(0, 10),
+          nation: "Filipino",
+          residence: "Philippines",
+          female: 1,
+          male: 1,
+          rate: r.rate,
+        };
+      let field = (l, k, t = "text") =>
+        `<div><label>${l}</label><input name="${k}" type="${t}" ${t === "number" ? 'min="0" step="1"' : ""} required value="${esc(b[k])}"></div>`;
+      show(
+        `<h2>${old ? "Edit" : "New"} booking</h2><form id="bf"><div class="fields">${field("Lead guest", "name")}<div><label>Room</label><select name="room" onchange="this.form.rate.value=state.rooms.find(r=>r.id===+this.value).rate;estimate()">${state.rooms
+          .filter((r) => !r.maintenance)
+          .map(
+            (r) =>
+              `<option value="${r.id}" ${r.id === b.room ? "selected" : ""}>${r.id} · ${r.type}</option>`,
+          )
+          .join(
+            "",
+          )}</select></div>${field("Check-in", "start", "date")}${field("Check-out", "end", "date")}${field("Nationality", "nation")}${field("Country of residence", "residence")}${field("Female guests", "female", "number")}${field("Male guests", "male", "number")}${field("Nightly rate", "rate", "number")}</div><p id="estimate"></p><p class="error" id="err"></p><div class="toolbar"><button class="primary">Save booking</button><button type="button" onclick="closeModal()">Close</button></div></form>`,
+      );
+      $("#bf").oninput = estimate;
+      $("#bf").onsubmit = (e) => {
+        e.preventDefault();
+        let d = Object.fromEntries(new FormData(e.target));
+        for (let k of ["room", "rate", "female", "male"]) d[k] = +d[k];
+        if (d.end <= d.start || guests(d) < 1) {
+          $("#err").textContent = "Select valid dates and at least one guest.";
+          return;
+        }
+        if (
+          state.bookings.some(
+            (x) =>
+              x.id !== id &&
+              x.room === d.room &&
+              x.status !== "Cancelled" &&
+              d.start < (x.actualOut || x.end) &&
+              d.end > (x.actualIn || x.start),
+          )
+        ) {
+          $("#err").textContent = "Room is already booked for these dates.";
+          return;
+        }
+        if (old) Object.assign(old, d);
+        else
+          state.bookings.push({
+            ...d,
+            id: Math.max(1000, ...state.bookings.map((x) => x.id)) + 1,
+            status: "Reserved",
+          });
+        save();
+        closeModal();
+        go("Bookings");
+      };
+      estimate();
+    }
+    function estimate() {
+      let f = $("#bf");
+      if (f)
+        $("#estimate").textContent =
+          "Estimated total: " +
+          money(+f.rate.value * nights(f.start.value, f.end.value));
+    }
+    function manage(id) {
+      let b = state.bookings.find((x) => x.id === id);
+      show(
+        `<h2>Booking BK-${id}</h2><p>${esc(b.name)} · Room ${b.room}</p><p>${b.start} to ${b.end} · ${guests(b)} guests</p><p>Status: <b>${b.status}</b></p><label>Actual transaction date</label><input id="actionDate" type="date" value="${today}"><p class="error" id="err"></p><div class="toolbar">${b.status === "Reserved" ? btn("Check in", `transition(${id},'Checked-in')`, "primary") + btn("Edit", `editBooking(${id})`) + btn("Cancel", `transition(${id},'Cancelled')`) : b.status === "Checked-in" ? btn("Check out", `transition(${id},'Checked-out')`, "primary") : ""}${btn("Close", "closeModal()")}</div>`,
+      );
+    }
+    function transition(id, s) {
+      let b = state.bookings.find((x) => x.id === id),
+        d = $("#actionDate").value;
+      if (s === "Cancelled") {
+        if (!confirm("Cancel this reservation?")) return;
+      } else if (s === "Checked-in") {
+        if (
+          d < b.start ||
+          d >= b.end ||
+          state.bookings.some(
+            (x) => x.id !== id && x.room === b.room && stay(x, d),
+          )
+        ) {
+          $("#err").textContent = "Invalid date or occupied room.";
+          return;
+        }
+        b.actualIn = d;
+      } else {
+        if (d < b.actualIn || d > b.end) {
+          $("#err").textContent = "Invalid checkout date.";
+          return;
+        }
+        b.actualOut = d;
+      }
+      b.status = s;
+      save();
+      closeModal();
+      render();
+    }
+    function roomEdit(id) {
+      let r = state.rooms.find((x) => x.id === id);
+      show(
+        `<h2>Room ${id}</h2><p>${status(r)}</p><form id="rf"><label>Room type</label><select name="type">${["Standard", "Deluxe", "Family"].map((t) => `<option ${t === r.type ? "selected" : ""}>${t}</option>`).join("")}</select><p><label>Daily rate</label><input name="rate" type="number" min="0" required value="${r.rate}"></p><label><input type="checkbox" name="maintenance" ${r.maintenance ? "checked" : ""}> Maintenance</label><p class="error" id="err"></p><div class="toolbar"><button class="primary">Save room</button><button type="button" onclick="editBooking(undefined,${id})">New booking</button><button type="button" onclick="closeModal()">Close</button></div></form>`,
+      );
+      $("#rf").onsubmit = (e) => {
+        e.preventDefault();
+        let f = e.target;
+        if (
+          f.maintenance.checked &&
+          state.bookings.some(
+            (b) =>
+              b.room === id &&
+              ["Reserved", "Checked-in"].includes(b.status) &&
+              b.end > today,
+          )
+        ) {
+          $("#err").textContent = "Resolve active reservations first.";
+          return;
+        }
+        Object.assign(r, {
+          type: f.type.value,
+          rate: +f.rate.value,
+          maintenance: f.maintenance.checked,
+        });
+        save();
+        closeModal();
+        render();
+      };
+    }
+    function exportCSV() {
+      let [h, r] = reportRows(),
+        csv = [h, ...r]
+          .map((a) =>
+            a.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(","),
+          )
+          .join("\n"),
+        a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = report + "-" + month + ".csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    function resetDemo() {
+      if (confirm("Reset all local demo changes?")) {
+        state = structuredClone(seed);
+        save();
+        render();
+      }
+    }
+    render();
+  </script>
+</html>

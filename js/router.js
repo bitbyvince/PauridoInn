@@ -1,0 +1,84 @@
+/* Navigation, page titles, routes, and shell rendering. */
+export function createRouter(ctx) {
+  const { $, icon, state, ui } = ctx;
+  const VIEWS = ctx.VIEWS;
+    const NAV = [
+      [
+        "Front Desk",
+        [
+          ["dashboard", "Dashboard"],
+          ["bookings", "Bookings"],
+          ["guests", "Guests"],
+          ["rooms", "Rooms"],
+        ],
+      ],
+      [
+        "Records & Reports",
+        [
+          ["daily", "Daily Records"],
+          ["monthly", "Monthly Records"],
+          ["dot", "DOT Reports"],
+        ],
+      ],
+      [
+        "Setup",
+        [
+          ["rates", "Rates & Charges"],
+          ["settings", "Settings"],
+        ],
+      ],
+      ["Project", [["tasks", "Intern Tasks"]]],
+    ];
+    const PAGES = Object.fromEntries(
+      NAV.flatMap(([g, items]) =>
+        items.map(([k, label]) => [k, { label, group: g }]),
+      ),
+    );
+    const BUILT = new Set(["dashboard", "bookings"]);
+
+    function renderNav() {
+      $("#nav").innerHTML = NAV.map(
+        ([group, items]) => `
+<div class="nav-group"><p class="nav-label">${group}</p>
+  ${items.map(([k, label]) => `<a href="#/${k}" ${k === ui.page ? 'aria-current="page"' : ""}>${icon(k)}${label}</a>`).join("")}
+</div>`,
+      ).join("");
+    }
+    function renderHeader() {
+      const p = PAGES[ui.page];
+      $("#crumb").textContent = ui.bookingEditor
+        ? "Front Desk / Bookings"
+        : p.group;
+      $("#pageTitle").textContent = ui.bookingEditor
+        ? ui.bookingEditor.id
+          ? "Edit booking"
+          : "New booking"
+        : p.label;
+      $("#brandName").textContent = state.name;
+      document.title = `${ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label} | ${state.name}`;
+      $("#today").value = ui.today;
+      $("#month").value = ui.month;
+    }
+    function route() {
+      const k = (location.hash.match(/^#\/(\w+)/) || [])[1];
+      ui.bookingEditor = null;
+      ui.page = PAGES[k] ? k : "bookings";
+      document.body.classList.remove("nav-open");
+      render();
+    }
+    function render() {
+      renderNav();
+      renderHeader();
+      $("#view").innerHTML = ui.bookingEditor
+        ? ctx.bookingFormView()
+        : BUILT.has(ui.page)
+          ? VIEWS[ui.page]()
+          : placeholder();
+      if (ui.bookingEditor) ctx.refreshBookingForm();
+    }
+    function placeholder() {
+      const p = PAGES[ui.page];
+      return `<div class="panel placeholder">${icon(ui.page)}<h2>${p.label}</h2>
+<a class="btn" href="#/dashboard">${icon("arrow-left", "sm")}Back to Dashboard</a></div>`;
+    }  return { NAV, PAGES, BUILT, renderNav, renderHeader, route, render, placeholder };
+}

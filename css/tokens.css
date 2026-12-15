@@ -1,0 +1,46 @@
+/* ============ DESIGN TOKENS ============ */
+      :root {
+        --font:
+          "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI",
+          sans-serif;
+        /* surfaces */
+        --bg: #f4f7fb;
+        --surface: #fff;
+        --table-head: #f2f5f9;
+        --track: #e7edf5;
+        --border: #e0e7ef;
+        --border-input: #d8e2ee;
+        /* text */
+        --ink: #20334d;
+        --ink-2: #24456c;
+        --text-2: #41566f;
+        --muted: #687b91;
+        --faint: #8a9bb0;
+        /* brand */
+        --primary: #2868ce;
+        --primary-hover: #2159b3;
+        --primary-50: #f2f7ff;
+        --primary-100: #e0edff;
+        --primary-700: #255db3;
+        /* sidebar */
+        --navy: #142842;
+        --nav-text: #c8d7e9;
+        --nav-muted: #8fa3bd;
+        /* status: [background, text] */
+        --green-bg: #e4f5eb;
+        --green: #25794d;
+        --amber-bg: #fff0d4;
+        --amber: #906210;
+        --blue-bg: #e0edff;
+        --blue: #255db3;
+        --grey-bg: #edf0f4;
+        --grey: #65758a;
+        --red-bg: #fde8e8;
+        --red: #a33a3a;
+        /* shape */
+        --r-sm: 8px;
+        --r-md: 10px;
+        --r-lg: 12px;
+        --r-xl: 16px;
+        --shadow-dialog: 0 16px 60px rgba(20, 40, 66, 0.28);
+      }

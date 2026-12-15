@@ -1,0 +1,273 @@
+/* ============ BASE ============ */
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font: 400 14px/1.4 var(--font);
+        color: var(--ink);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      a {
+        color: var(--primary);
+        text-decoration: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      svg.i {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      svg.i.sm {
+        width: 16px;
+        height: 16px;
+      }
+
+      /* ============ APP SHELL ============ */
+      .app {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .sidebar {
+        background: var(--navy);
+        color: var(--nav-text);
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        overflow-y: auto;
+      }
+      .brand {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 0 0 12px;
+      }
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--r-md);
+        background: var(--primary);
+        color: #fff;
+        font-weight: 700;
+        font-size: 18px;
+        display: grid;
+        place-items: center;
+      }
+      .brand b {
+        display: block;
+        color: #fff;
+        font-size: 16px;
+        line-height: 1.2;
+      }
+      .brand small {
+        color: var(--nav-muted);
+        font-size: 11.5px;
+      }
+      .nav-group {
+        margin-top: 16px;
+      }
+      .nav-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--nav-muted);
+        padding: 0 12px;
+        margin: 0 0 6px;
+      }
+      .nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: var(--r-sm);
+        color: var(--nav-text);
+        font-weight: 400;
+      }
+      .nav a:hover {
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .nav a[aria-current="page"] {
+        background: var(--primary);
+        color: #fff;
+        font-weight: 600;
+      }
+      .sidebar-foot {
+        margin-top: auto;
+        padding: 16px 12px 0;
+        font-size: 12px;
+        color: var(--nav-muted);
+      }
+
+      .main {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .header {
+        height: 76px;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 32px;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .title small {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .title h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .header-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .menu-btn {
+        display: none;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--border-input);
+        background: #fff;
+        border-radius: var(--r-sm);
+        align-items: center;
+        justify-content: center;
+      }
+
+      .field-box {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        background: #fff;
+        border: 1px solid var(--border-input);
+        border-radius: var(--r-sm);
+      }
+      .field-box:focus-within {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(40, 104, 206, 0.15);
+      }
+      .field-box input {
+        border: 0;
+        outline: 0;
+        background: none;
+        min-width: 0;
+        flex: 1;
+      }
+      .field-box .tag {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .field-box input[type="date"],
+      .field-box input[type="month"] {
+        font-weight: 500;
+        flex: none;
+        width: auto;
+      }
+      .search {
+        position: relative;
+        width: 280px;
+      }
+      .search .field-box {
+        color: var(--muted);
+      }
+      .search .field-box input {
+        color: var(--ink);
+      }
+      .results {
+        position: absolute;
+        top: 46px;
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--r-md);
+        box-shadow: 0 8px 28px rgba(20, 40, 66, 0.14);
+        padding: 6px;
+        z-index: 30;
+        max-height: 340px;
+        overflow: auto;
+      }
+      .results button {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        text-align: left;
+        background: none;
+        border: 0;
+        border-radius: var(--r-sm);
+        padding: 9px 10px;
+      }
+      .results button:hover,
+      .results button:focus-visible {
+        background: var(--table-head);
+      }
+      .results .none {
+        padding: 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .results small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .content {
+        padding: 28px 32px 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-width: 1440px;
+        width: 100%;
+      }
