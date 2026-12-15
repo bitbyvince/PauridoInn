@@ -34,7 +34,7 @@ export function createRouter(ctx) {
         items.map(([k, label]) => [k, { label, group: g }]),
       ),
     );
-    const BUILT = new Set(["dashboard", "bookings"]);
+    const BUILT = new Set(["dashboard", "bookings", "guests"]);
 
     function renderNav() {
       $("#nav").innerHTML = NAV.map(
@@ -46,22 +46,21 @@ export function createRouter(ctx) {
     }
     function renderHeader() {
       const p = PAGES[ui.page];
-      $("#crumb").textContent = ui.bookingEditor
-        ? "Front Desk / Bookings"
-        : p.group;
-      $("#pageTitle").textContent = ui.bookingEditor
-        ? ui.bookingEditor.id
-          ? "Edit booking"
-          : "New booking"
-        : p.label;
+      $("#crumb").textContent = ui.guestEditor
+        ? "Front Desk / Guests"
+        : ui.bookingEditor ? "Front Desk / Bookings" : p.group;
+      $("#pageTitle").textContent = ui.guestEditor
+        ? ui.guestEditor.id ? "Edit guest" : "New guest"
+        : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label;
       $("#brandName").textContent = state.name;
-      document.title = `${ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label} | ${state.name}`;
+      document.title = `${ui.guestEditor ? (ui.guestEditor.id ? "Edit guest" : "New guest") : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label} | ${state.name}`;
       $("#today").value = ui.today;
       $("#month").value = ui.month;
     }
     function route() {
       const k = (location.hash.match(/^#\/(\w+)/) || [])[1];
       ui.bookingEditor = null;
+      ui.guestEditor = null;
       ui.page = PAGES[k] ? k : "bookings";
       document.body.classList.remove("nav-open");
       render();
@@ -69,12 +68,14 @@ export function createRouter(ctx) {
     function render() {
       renderNav();
       renderHeader();
-      $("#view").innerHTML = ui.bookingEditor
-        ? ctx.bookingFormView()
+      $("#view").innerHTML = ui.guestEditor
+        ? ctx.guestFormView()
+        : ui.bookingEditor ? ctx.bookingFormView()
         : BUILT.has(ui.page)
           ? VIEWS[ui.page]()
           : placeholder();
       if (ui.bookingEditor) ctx.refreshBookingForm();
+      if (ui.guestEditor) ctx.refreshGuestForm();
     }
     function placeholder() {
       const p = PAGES[ui.page];

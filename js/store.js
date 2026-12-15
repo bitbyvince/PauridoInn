@@ -73,6 +73,7 @@ try {
   const s = JSON.parse(localStorage.getItem(STORE_KEY));
   if (s && s.rooms && s.bookings) state = s;
 } catch (e) {}
+if (!Array.isArray(state.guests)) state.guests = [];
 const save = () => {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -85,5 +86,8 @@ const ui = {
   search: "",
   bookingFilter: "All",
   bookingSort: "newest",
+  guestFilter: "All",
+  guestNationality: "All",
+  guestSort: "latest",
 };  return { state, save, ui };
 }

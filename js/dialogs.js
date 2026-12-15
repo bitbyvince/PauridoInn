@@ -4,12 +4,14 @@ export function createDialogs(ctx) {
     const modal = $("#modal");
     function show(html) {
       modal.classList.remove("manage-dialog");
+      modal.classList.remove("guest-profile-dialog");
       modal.innerHTML = html;
       if (!modal.open) modal.showModal();
     }
     function closeModal() {
       if (modal.open) modal.close();
       modal.classList.remove("manage-dialog");
+      modal.classList.remove("guest-profile-dialog");
     }
     function toast(msg) {
       const t = $("#toast");
@@ -135,7 +137,7 @@ ${
     }
 
     /* ---- new / edit booking ---- */
-    function bookingDialog(id, roomId) {
+    function bookingDialog(id, roomId, guestName) {
       if (modal.open) closeModal();
       const old = state.bookings.find((b) => b.id === id);
       const room =
@@ -243,8 +245,9 @@ ${
     }
 
     /* Refined, full-page booking editor. */
-    function bookingDialog(id, roomId) {
+    function bookingDialog(id, roomId, guestName) {
       if (modal.open) closeModal();
+      ui.guestEditor = null;
       const old = state.bookings.find((b) => b.id === id);
       const room =
         state.rooms.find((r) => r.id === roomId) ||
@@ -254,7 +257,7 @@ ${
         data: old
           ? { ...old }
           : {
-              name: "",
+              name: guestName || "",
               room: room.id,
               start: ui.today,
               end: addDays(ui.today, 1),
@@ -276,7 +279,7 @@ ${
     function bookingFormView() {
       const b = ui.bookingEditor.data;
       const guestNames = [
-        ...new Set(state.bookings.map((x) => x.name).filter(Boolean)),
+        ...new Set([...state.bookings.map((x) => x.name), ...(state.guests || []).map((x) => x.name)].filter(Boolean)),
       ];
       const options = (items, value) =>
         items
@@ -518,5 +521,161 @@ ${
         render();
         toast(`Room ${id} updated`);
       });
-    }  return { show, closeModal, toast, quickDialog, manage, transition, doCancel, bookingDialog, bookingFormView, bookingFormRead, fillBookingGuest, refreshBookingForm, saveBookingForm, roomDialog };
+    }
+
+    function guestDialog(name) {
+      ui.bookingEditor = null;
+      const profile = (state.guests || []).find((guest) => guest.name.toLowerCase() === String(name || "").toLowerCase());
+      const previous = state.bookings.filter((booking) => booking.name.toLowerCase() === String(name || "").toLowerCase()).sort((a, b) => b.start.localeCompare(a.start))[0];
+      const existing = profile || previous || {};
+      ui.guestEditor = { id: profile?.id, sourceName: name || "", data: { name: existing.name || "", sex: existing.sex || "", birthDate: existing.birthDate || "", nation: existing.nation || "Filipino", residence: existing.residence || "Philippines", province: existing.province || "", phone: existing.phone || "", email: existing.email || "", idType: existing.idType || "", idNumber: existing.idNumber || "", notes: existing.notes || "" }, allowDuplicate: false };
+      render();
+    }
+
+    function guestFormRead() {
+      return Object.fromEntries(new FormData($("#guestForm")));
+    }
+
+    function findGuestDuplicate(name) {
+      const q = name.trim().toLowerCase();
+      if (!q) return null;
+      if (ui.guestEditor?.sourceName && ui.guestEditor.sourceName.toLowerCase() === q) return null;
+      const profile = (state.guests || []).find((guest) => guest.name.trim().toLowerCase() === q);
+      const booking = state.bookings.find((item) => item.name.trim().toLowerCase() === q);
+      return profile || booking ? { profile, booking, name: profile?.name || booking?.name } : null;
+    }
+
+    function guestFormView() {
+      const d = ui.guestEditor.data;
+      const options = (values, selected, placeholder) => `${placeholder ? `<option value="">${placeholder}</option>` : ""}${values.map((value) => `<option value="${esc(value)}" ${value === selected ? "selected" : ""}>${esc(value)}</option>`).join("")}`;
+      const field = (label, key, type = "text", extra = "") => `<div><label class="fl" for="g_${key}">${label}</label><input class="input" id="g_${key}" name="${key}" type="${type}" ${extra} value="${esc(d[key] || "")}"></div>`;
+      const countries = ["Philippines", "Canada", "South Korea", "United States", "Japan", "Australia", "United Kingdom", "Other"];
+      const nationalities = ["Filipino", "Canadian", "South Korean", "American", "Japanese", "Australian", "British", "Other"];
+      const provinces = ["Metro Manila", "Cebu", "Bohol", "Batangas", "Palawan", "Davao", "Other"];
+      return `<a class="booking-back" href="#/guests" data-action="guest-cancel">${icon("arrow-left", "sm")}Back to guests</a>
+        <form id="guestForm" class="booking-editor-layout guest-form-layout" novalidate><div class="booking-editor-main">
+          <section class="panel booking-form-card guest-form-card"><h2>Guest details</h2><p class="section-help">Saved once and reused for future bookings.</p>
+            <div class="fields"><div><label class="fl" for="g_name">Full name</label><input class="input" id="g_name" name="name" required autocomplete="name" value="${esc(d.name)}"></div>
+              <div><label class="fl" for="g_sex">Sex</label><select class="input" id="g_sex" name="sex">${options(["Female", "Male", "Other", "Prefer not to say"], d.sex, "Select sex")}</select></div>
+            </div><div class="guest-duplicate" id="guestDuplicate" hidden></div>
+            <div class="fields guest-birth-fields">${field("Birthdate", "birthDate", "date", `max="${ui.today}"`)}<div><label class="fl" for="g_age">Age</label><input class="input" id="g_age" readonly placeholder="Calculated from birthdate"></div></div>
+          </section>
+          <section class="panel booking-form-card guest-form-card"><h2>Nationality and residence</h2><p class="section-help">Choose from the standard country list.</p><div class="fields">
+            <div><label class="fl" for="g_nation">Nationality</label><select class="input" id="g_nation" name="nation">${options(nationalities, d.nation)}</select></div>
+            <div><label class="fl" for="g_residence">Country of residence</label><select class="input" id="g_residence" name="residence">${options(countries, d.residence)}</select></div>
+            <div><label class="fl" for="g_province">Province or city</label><select class="input" id="g_province" name="province">${options(provinces, d.province, "Select province or city")}</select><p class="help">Asked for guests living in the Philippines.</p></div>
+          </div></section>
+          <section class="panel booking-form-card guest-form-card"><h2>Contact and identification</h2><p class="section-help">ID is verified again at check-in.</p><div class="fields">
+            ${field("Contact number", "phone", "tel", 'autocomplete="tel" placeholder="Optional"')}${field("Email", "email", "email", 'autocomplete="email" placeholder="Optional"')}
+            <div><label class="fl" for="g_idType">ID type</label><select class="input" id="g_idType" name="idType">${options(["Passport", "Driver's license", "National ID", "Other"], d.idType, "Select ID type")}</select></div>
+            ${field("ID number", "idNumber", "text", 'placeholder="Optional"')}
+          </div></section>
+          <section class="panel booking-form-card guest-form-card"><h2>Notes</h2><p class="section-help">Visible to the front desk on every booking.</p><label class="fl" for="g_notes">Guest notes</label><textarea class="input" id="g_notes" name="notes" placeholder="Preferences or anything the front desk should remember about this guest.">${esc(d.notes || "")}</textarea></section>
+        </div>
+        <aside class="panel booking-summary-card guest-summary-card"><h2>Guest summary</h2><dl class="summary-list guest-summary-list">
+          <div><dt>Name</dt><dd id="gs_name"></dd></div><div><dt>Sex</dt><dd id="gs_sex"></dd></div><div><dt>Age</dt><dd id="gs_age"></dd></div><div><dt>Nationality</dt><dd id="gs_nation"></dd></div><div><dt>Residence</dt><dd id="gs_residence"></dd></div><div><dt>Province or city</dt><dd id="gs_province"></dd></div><div><dt>Contact number</dt><dd id="gs_phone"></dd></div><div><dt>ID</dt><dd id="gs_id"></dd></div>
+        </dl><div class="summary-divider"></div><div class="guest-completeness"><span>Details on file</span><strong id="guestComplete"></strong></div><div class="msg info guest-summary-note">${icon("info", "sm")}<span>Nationality, residence, sex and age feed the DOT reports.</span></div>
+          <div class="booking-summary-actions"><button type="button" class="btn primary" id="guestSaveBtn" data-action="guest-save">${ui.guestEditor.id ? "Save changes" : "Save guest"}</button><button type="button" class="btn" id="guestSaveBookingBtn" data-action="guest-save-booking">Save and create booking</button><button type="button" class="btn" data-action="guest-cancel">Cancel</button></div>
+        </aside></form>`;
+    }
+
+    function guestAge(value) {
+      if (!value) return "";
+      const [year, month, day] = value.split("-").map(Number);
+      const [todayYear, todayMonth, todayDay] = ui.today.split("-").map(Number);
+      return todayYear - year - (todayMonth < month || (todayMonth === month && todayDay < day) ? 1 : 0);
+    }
+
+    function refreshGuestForm() {
+      const d = guestFormRead();
+      const age = guestAge(d.birthDate);
+      const duplicate = findGuestDuplicate(d.name);
+      const set = (id, value) => { const el = $(id); if (el) el.textContent = value || "Not provided"; };
+      $("#g_age").value = age === "" ? "" : `${age}`;
+      set("#gs_name", d.name.trim());
+      set("#gs_sex", d.sex);
+      set("#gs_age", age === "" ? "" : `${age}`);
+      set("#gs_nation", d.nation);
+      set("#gs_residence", d.residence);
+      set("#gs_province", d.province);
+      set("#gs_phone", d.phone);
+      set("#gs_id", d.idType && d.idNumber ? `${d.idType} · ${d.idNumber}` : "");
+      const complete = [d.name.trim(), d.sex, d.birthDate, d.nation, d.residence, d.province, d.phone, d.email, d.idType && d.idNumber].filter(Boolean).length;
+      set("#guestComplete", `${complete} of 9`);
+      $("#guestSaveBtn").disabled = !d.name.trim();
+      $("#guestSaveBookingBtn").disabled = !d.name.trim();
+      const warning = $("#guestDuplicate");
+      if (duplicate && !ui.guestEditor.allowDuplicate) {
+        const booking = duplicate.booking;
+        warning.hidden = false;
+        warning.innerHTML = `${icon("alert", "sm")}<span><strong>Possible duplicate</strong><small>${esc(duplicate.name)} · ${esc(duplicate.profile?.nation || booking?.nation || "")} · ${esc(duplicate.profile?.residence || booking?.residence || "")}${booking ? ` · ${state.bookings.filter((b) => b.name.toLowerCase() === duplicate.name.toLowerCase()).length} stay` : ""}</small></span><button type="button" class="btn sm" data-action="guest-use-existing">Use existing</button><button type="button" class="btn sm" data-action="guest-create-anyway">Create anyway</button>`;
+      } else warning.hidden = true;
+      ui.guestEditor.data = d;
+      return { d, duplicate };
+    }
+
+    function saveGuest(createBooking = false, allowDuplicate = false) {
+      const { d, duplicate } = refreshGuestForm();
+      const name = d.name.trim();
+      if (!name) return;
+      if (duplicate && !allowDuplicate && !ui.guestEditor.allowDuplicate) {
+        ui.guestEditor.createBookingAfterSave = createBooking;
+        return;
+      }
+      const guest = { id: ui.guestEditor.id || Date.now(), name, sex: d.sex, birthDate: d.birthDate, age: guestAge(d.birthDate), phone: d.phone.trim(), email: d.email.trim(), nation: d.nation, residence: d.residence, province: d.province, idType: d.idType, idNumber: d.idNumber.trim(), notes: d.notes.trim(), female: 0, male: 0, createdAt: ui.guestEditor.data.createdAt || ui.today };
+      const existing = (state.guests || []).find((item) => item.id === ui.guestEditor.id);
+      if (existing) Object.assign(existing, guest);
+      else state.guests.push(guest);
+      save();
+      ui.guestEditor = null;
+      render();
+      toast("Guest saved");
+      if (createBooking) bookingDialog(undefined, undefined, name);
+    }
+
+    function useExistingGuest() {
+      const duplicate = findGuestDuplicate(guestFormRead().name);
+      if (!duplicate) return;
+      ui.guestEditor = null;
+      render();
+      if (duplicate.booking) manage(duplicate.booking.id);
+      else viewGuest(duplicate.name);
+    }
+
+    function allowDuplicateGuest() {
+      ui.guestEditor.allowDuplicate = true;
+      saveGuest(!!ui.guestEditor.createBookingAfterSave, true);
+    }
+
+    function viewGuest(name) {
+      const guest = (state.guests || []).find((item) => item.name.toLowerCase() === String(name).toLowerCase());
+      const history = state.bookings.filter((item) => item.name.toLowerCase() === String(name).toLowerCase()).sort((a, b) => b.start.localeCompare(a.start));
+      const latest = history[0];
+      const details = guest || latest || { name };
+      const age = details.age ?? guestAge(details.birthDate);
+      const complete = [details.name, details.sex, details.birthDate, details.nation, details.residence, details.province, details.phone, details.email, details.idType && details.idNumber].filter(Boolean).length;
+      const value = (x) => x ? esc(x) : "Not provided";
+      const historyRows = history.length ? history.map((booking) => {
+        const room = state.rooms.find((item) => item.id === booking.room);
+        return `<button class="guest-history-row" data-action="manage" data-id="${booking.id}"><span><strong>BK-${booking.id}</strong><small>Room ${booking.room} · ${esc(room?.type || "Room")} · ${fmtRange(booking.start, booking.end)} · ${guests(booking)} guest${guests(booking) === 1 ? "" : "s"}</small></span>${pill(booking.status)}</button>`;
+      }).join("") : `<p class="guest-history-empty">No stays on record.</p>`;
+      const room = latest ? state.rooms.find((item) => item.id === latest.room) : null;
+      const status = latest ? pill(latest.status) : `<span class="pill Guest">Guest</span>`;
+      const stayLine = latest ? `${fmtRange(latest.start, latest.end)} ${latest.end.slice(0,4)}` : "No stays yet";
+      const party = latest ? guests(latest) : 0;
+      show(`<div class="guest-profile-content"><div class="guest-profile-head"><h2 id="dlgTitle">${esc(details.name)} ${status}</h2><button class="icon-btn" data-action="close" aria-label="Close">${icon("close", "sm")}</button></div>
+        <p class="guest-profile-lead"><strong>${latest ? `Lead guest · Booking BK-${latest.id}` : "Guest profile"}</strong><small>${esc(details.nation || "Not provided")}, resides in ${esc(details.residence || "Not provided")}</small></p>
+        <div class="guest-profile-metrics"><div><span>Stay</span><strong>${stayLine}</strong><small>${latest ? `${nights(latest.start, latest.end)} nights${latest.actualIn ? ` · night ${Math.max(1, nights(latest.start, ui.today) + 1)} of ${nights(latest.start, latest.end)}` : ""}` : ""}</small></div><div><span>Party</span><strong>${latest ? party : "—"}</strong><small>${latest ? `${latest.female} female · ${latest.male} male` : ""}</small></div><div><span>Room</span><strong>${room ? `Room ${room.id}` : "—"}</strong><small>${room ? `${esc(room.type)} · ${money(latest.rate)} per night` : ""}</small></div></div>
+        <div class="guest-profile-section"><div class="guest-profile-section-head"><h3>Guest details</h3><span>${complete} of 9 details on file</span></div><div class="guest-detail-grid">
+          <div><span>Nationality</span><strong>${value(details.nation)}</strong></div><div><span>Country of residence</span><strong>${value(details.residence)}</strong></div>
+          <div><span>Province or city</span><strong>${value(details.province)}</strong></div><div><span>Sex and age</span><strong>${details.sex || age !== "" ? `${value(details.sex)}${age !== "" ? ` · ${age} years` : ""}` : "Not provided"}</strong></div>
+          <div><span>Contact number</span><strong>${value(details.phone)}</strong></div><div><span>Email</span><strong>${value(details.email)}</strong></div>
+          <div><span>ID type and number</span><strong>${details.idType && details.idNumber ? `${esc(details.idType)} · ${esc(details.idNumber)}` : "Not on file"}</strong></div><div><span>Special requests</span><strong>${value(details.notes) === "Not provided" ? "None noted" : value(details.notes)}</strong></div>
+        </div></div>
+        <div class="guest-profile-section"><div class="guest-profile-section-head"><h3>Stay history</h3><span>${history.length} stay${history.length === 1 ? "" : "s"} on record</span></div><div class="guest-history">${historyRows}</div></div>
+        <div class="guest-profile-actions"><button class="btn" data-action="close">Close</button><span></span><button class="btn" data-action="guest-edit" data-name="${esc(details.name)}">Edit guest</button><button class="btn primary" data-action="new-booking" data-name="${esc(details.name)}">New booking</button></div></div>`);
+      modal.classList.add("guest-profile-dialog");
+    }
+
+    return { show, closeModal, toast, quickDialog, manage, transition, doCancel, bookingDialog, bookingFormView, bookingFormRead, fillBookingGuest, refreshBookingForm, saveBookingForm, roomDialog, guestDialog, guestFormView, guestFormRead, refreshGuestForm, saveGuest, useExistingGuest, allowDuplicateGuest, viewGuest };
 }
