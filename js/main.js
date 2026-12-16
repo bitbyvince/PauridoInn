@@ -7,7 +7,7 @@ import { createDashboard } from "./views/dashboard.js";
 import { createBookings } from "./views/bookings.js";
 import { createGuests } from "./views/guests.js";
 import { createRooms } from "./views/rooms.js";
-import { createDaily } from "./views/daily.js";
+import { createDaily } from "./views/daily_report.js";
 import { createMonthlyReport } from "./views/monthly_report.js";
 
 const ctx = { ...createStore(), ...createUtils() };
