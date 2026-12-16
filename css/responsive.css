@@ -68,6 +68,13 @@
         }
       }
       @media (max-width: 760px) {
+        .daily-toolbar { align-items: flex-start; flex-direction: column; }
+        .daily-toolbar-actions { width: 100%; flex-wrap: wrap; }
+        .daily-toolbar-actions .btn { flex: 1; justify-content: center; }
+        .daily-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .daily-main-grid, .daily-activity-grid { grid-template-columns: 1fr; }
+        .daily-side-stack { grid-template-columns: 1fr; }
+        .daily-date-control { flex-wrap: wrap; }
         .guest-toolbar {
           align-items: stretch;
         }

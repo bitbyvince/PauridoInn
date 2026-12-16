@@ -34,7 +34,7 @@ export function createRouter(ctx) {
         items.map(([k, label]) => [k, { label, group: g }]),
       ),
     );
-    const BUILT = new Set(["dashboard", "bookings", "guests", "rooms"]);
+    const BUILT = new Set(["dashboard", "bookings", "guests", "rooms", "daily"]);
 
     function renderNav() {
       $("#nav").innerHTML = NAV.map(
@@ -55,7 +55,7 @@ export function createRouter(ctx) {
         : ui.guestEditor ? ui.guestEditor.id ? "Edit guest" : "New guest"
         : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label;
       $("#brandName").textContent = state.name;
-      document.title = `${ui.roomEditor ? (ui.roomEditor.isNew ? "New room" : "Edit room") : ui.guestEditor ? (ui.guestEditor.id ? "Edit guest" : "New guest") : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label} | ${state.name}`;
+      document.title = ui.dailyPrintPreview ? `Daily Report ${ui.today} | ${state.name}` : `${ui.roomEditor ? (ui.roomEditor.isNew ? "New room" : "Edit room") : ui.guestEditor ? (ui.guestEditor.id ? "Edit guest" : "New guest") : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label} | ${state.name}`;
       $("#today").value = ui.today;
       $("#month").value = ui.month;
     }
@@ -64,14 +64,18 @@ export function createRouter(ctx) {
       ui.bookingEditor = null;
       ui.guestEditor = null;
       ui.roomEditor = null;
+      ui.dailyPrintPreview = false;
       ui.page = PAGES[k] ? k : "bookings";
       document.body.classList.remove("nav-open");
       render();
     }
     function render() {
+      document.body.classList.toggle("daily-print-preview", !!ui.dailyPrintPreview);
       renderNav();
       renderHeader();
-      $("#view").innerHTML = ui.roomEditor
+      $("#view").innerHTML = ui.dailyPrintPreview
+        ? ctx.dailyPrintView()
+        : ui.roomEditor
         ? ctx.roomFormView()
         : ui.guestEditor ? ctx.guestFormView()
         : ui.bookingEditor ? ctx.bookingFormView()

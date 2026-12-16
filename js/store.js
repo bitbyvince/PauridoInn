@@ -74,6 +74,7 @@ try {
   if (s && s.rooms && s.bookings) state = s;
 } catch (e) {}
 if (!Array.isArray(state.guests)) state.guests = [];
+if (!Array.isArray(state.dailyRecords)) state.dailyRecords = [];
 const save = () => {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -82,6 +83,7 @@ const save = () => {
 const ui = {
   page: "dashboard",
   today: "2026-12-07",
+  dailyBaseDate: "2026-12-07",
   month: "2026-12",
   search: "",
   bookingFilter: "All",

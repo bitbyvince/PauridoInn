@@ -20,6 +20,43 @@
         border-radius: var(--r-lg);
         box-shadow: 0 0 0 1px rgba(0, 200, 179, .16), var(--shadow-dialog);
       }
+      dialog.daily-save-modal { width: 500px; padding: 18px; border-radius: var(--r-lg); }
+      .daily-save-dialog { display: grid; gap: 12px; }
+      .daily-save-heading { display: flex; align-items: center; gap: 8px; }
+      .daily-save-heading h2 { margin: 0; font-size: 17px; font-weight: 700; }
+      .daily-save-heading .pill { height: 20px; padding: 0 9px; background: var(--amber-bg); color: var(--amber); font-size: 10px; }
+      .daily-save-heading .pill.Draft { background: var(--amber-bg); color: var(--amber); }
+      .daily-save-heading .pill.Saved { background: var(--green-bg); color: var(--green); }
+      .daily-save-heading .icon-btn { margin-left: auto; width: 28px; height: 28px; }
+      .daily-save-date { display: grid; gap: 2px; }
+      .daily-save-date strong { font-size: 13px; }
+      .daily-save-date small { color: var(--muted); font-size: 11px; }
+      .daily-save-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: var(--r-md); background: var(--table-head); }
+      .daily-save-metrics > div { min-width: 0; }
+      .daily-save-metrics span, .daily-save-metrics strong, .daily-save-metrics small { display: block; }
+      .daily-save-metrics span { color: var(--muted); font-size: 10px; }
+      .daily-save-metrics strong { margin: 2px 0; font-size: 13px; }
+      .daily-save-metrics small { color: var(--muted); font-size: 9px; white-space: nowrap; }
+      .daily-save-check-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .daily-save-check-head strong { font-size: 12px; }
+      .daily-save-check-head span { color: var(--muted); font-size: 10px; }
+      .daily-save-checks { display: grid; gap: 7px; margin: -4px 0 0; padding: 0; list-style: none; }
+      .daily-save-checks li { display: flex; align-items: flex-start; gap: 7px; color: var(--text-2); font-size: 11px; line-height: 1.35; }
+      .daily-save-checks .i { width: 14px; height: 14px; margin-top: 1px; }
+      .daily-save-checks .passed .i { color: var(--green); }
+      .daily-save-checks .warning .i { color: var(--amber); }
+      .daily-save-checks .failed .i { color: var(--red); }
+      .daily-save-footnote { margin: -3px 0 0; color: var(--muted); font-size: 10px; }
+      .daily-save-actions { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; margin-top: 2px; }
+      .daily-save-actions .btn { height: 36px; padding: 0 12px; font-size: 11px; white-space: nowrap; }
+      @media (max-width: 520px) {
+        dialog.daily-save-modal { padding: 16px; }
+        .daily-save-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .daily-save-actions > span { display: none; }
+        .daily-save-actions .btn { width: 100%; }
+        .daily-save-metrics { gap: 5px; padding: 8px; }
+        .daily-save-metrics small { white-space: normal; }
+      }
       .guest-profile-content { display: grid; gap: 12px; }
       .guest-profile-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
       .guest-profile-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; font-weight: 700; }

@@ -5,6 +5,7 @@ export function createDialogs(ctx) {
     function show(html) {
       modal.classList.remove("manage-dialog");
       modal.classList.remove("guest-profile-dialog");
+      modal.classList.remove("daily-save-modal");
       modal.innerHTML = html;
       if (!modal.open) modal.showModal();
     }
@@ -12,6 +13,7 @@ export function createDialogs(ctx) {
       if (modal.open) modal.close();
       modal.classList.remove("manage-dialog");
       modal.classList.remove("guest-profile-dialog");
+      modal.classList.remove("daily-save-modal");
     }
     function toast(msg) {
       const t = $("#toast");
