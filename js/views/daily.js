@@ -110,6 +110,11 @@ export function createDaily(ctx) {
   }
 
   function saveDailyRecord(printAfter = false) {
+    if (state.monthCloses?.[ui.today.slice(0, 7)]?.locked) {
+      if (ctx.closeModal) ctx.closeModal();
+      ctx.toast("This month is locked. Daily records are read-only.");
+      return;
+    }
     const snapshot = calculate(ui.today);
     const index = state.dailyRecords.findIndex((record) => record.date === ui.today);
     if (index >= 0) state.dailyRecords[index] = snapshot;
@@ -136,12 +141,14 @@ export function createDaily(ctx) {
       { passed: otherChargesPosted, warning: !otherChargesPosted, text: otherChargesPosted ? `${ctx.money(data.otherCharges)} in other charges are included.` : `Other charges are ${ctx.money(0)}. Post any extras (extra bed, food, laundry) first.` },
     ];
     const passedCount = checks.filter((check) => check.passed).length;
-    const blocked = checks.some((check) => !check.passed && !check.warning);
+    const monthLocked = !!state.monthCloses?.[ui.today.slice(0, 7)]?.locked;
+    const blocked = monthLocked || checks.some((check) => !check.passed && !check.warning);
     const format = (label, value, note) => `<div><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
     const iconFor = (check) => ctx.icon(check.passed ? "check" : check.warning ? "alert" : "alert", "sm");
     const rows = checks.map((check) => `<li class="${check.passed ? "passed" : check.warning ? "warning" : "failed"}">${iconFor(check)}<span>${ctx.esc(check.text)}</span></li>`).join("");
     ctx.show(`<div class="daily-save-dialog"><div class="daily-save-heading"><h2>Save daily record</h2><span class="pill ${getRecord() ? "Saved" : "Draft"}">${getRecord() ? "Saved" : "Draft"}</span><button class="icon-btn" data-action="close" aria-label="Close">${ctx.icon("close", "sm")}</button></div>
       <div class="daily-save-date"><strong>${ctx.esc(ctx.fmtLong(ui.today))}</strong><small>Saved totals feed the monthly record and DOT reports.</small></div>
+      ${monthLocked ? `<div class="msg bad">${ctx.icon("lock", "sm")}<span>This month is locked. Daily records are read-only.</span></div>` : ""}
       <div class="daily-save-metrics">${format("Guest nights", data.guestNights, `${data.arrivalGuests} arrivals · ${data.departureGuests} departures`)}${format("Occupied rooms", data.occupiedRooms, `of ${Math.max(0, data.roomTotal - data.roomStatuses.Maintenance)} in service · ${data.roomTotal ? (100 * data.occupiedRooms / data.roomTotal).toFixed(1) : "0.0"}%`)}${format("Room revenue", ctx.money(data.revenue), `Other charges ${ctx.money(data.otherCharges || 0)}`)}</div>
       <div class="daily-save-check-head"><strong>Before you save</strong><span>${passedCount} of ${checks.length} passed</span></div><ul class="daily-save-checks">${rows}</ul>
       <p class="daily-save-footnote">You can reopen and update this saved day's record later.</p>

@@ -75,6 +75,7 @@ try {
 } catch (e) {}
 if (!Array.isArray(state.guests)) state.guests = [];
 if (!Array.isArray(state.dailyRecords)) state.dailyRecords = [];
+if (!state.monthCloses || typeof state.monthCloses !== "object") state.monthCloses = {};
 const save = () => {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(state));

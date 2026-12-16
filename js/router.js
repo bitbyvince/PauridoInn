@@ -34,7 +34,7 @@ export function createRouter(ctx) {
         items.map(([k, label]) => [k, { label, group: g }]),
       ),
     );
-    const BUILT = new Set(["dashboard", "bookings", "guests", "rooms", "daily"]);
+    const BUILT = new Set(["dashboard", "bookings", "guests", "rooms", "daily", "monthly"]);
 
     function renderNav() {
       $("#nav").innerHTML = NAV.map(
@@ -55,7 +55,7 @@ export function createRouter(ctx) {
         : ui.guestEditor ? ui.guestEditor.id ? "Edit guest" : "New guest"
         : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label;
       $("#brandName").textContent = state.name;
-      document.title = ui.dailyPrintPreview ? `Daily Report ${ui.today} | ${state.name}` : `${ui.roomEditor ? (ui.roomEditor.isNew ? "New room" : "Edit room") : ui.guestEditor ? (ui.guestEditor.id ? "Edit guest" : "New guest") : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label} | ${state.name}`;
+      document.title = ui.monthlyPrintPreview ? `Monthly Report ${ui.month} | ${state.name}` : ui.dailyPrintPreview ? `Daily Report ${ui.today} | ${state.name}` : `${ui.roomEditor ? (ui.roomEditor.isNew ? "New room" : "Edit room") : ui.guestEditor ? (ui.guestEditor.id ? "Edit guest" : "New guest") : ui.bookingEditor ? (ui.bookingEditor.id ? "Edit booking" : "New booking") : p.label} | ${state.name}`;
       $("#today").value = ui.today;
       $("#month").value = ui.month;
     }
@@ -65,15 +65,19 @@ export function createRouter(ctx) {
       ui.guestEditor = null;
       ui.roomEditor = null;
       ui.dailyPrintPreview = false;
+      ui.monthlyPrintPreview = false;
       ui.page = PAGES[k] ? k : "bookings";
       document.body.classList.remove("nav-open");
       render();
     }
     function render() {
       document.body.classList.toggle("daily-print-preview", !!ui.dailyPrintPreview);
+      document.body.classList.toggle("monthly-print-preview", !!ui.monthlyPrintPreview);
       renderNav();
       renderHeader();
-      $("#view").innerHTML = ui.dailyPrintPreview
+      $("#view").innerHTML = ui.monthlyPrintPreview
+        ? ctx.monthlyPrintView()
+        : ui.dailyPrintPreview
         ? ctx.dailyPrintView()
         : ui.roomEditor
         ? ctx.roomFormView()
