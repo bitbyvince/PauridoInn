@@ -9,6 +9,7 @@ import { createGuests } from "./views/guests.js";
 import { createRooms } from "./views/rooms.js";
 import { createDaily } from "./views/daily_report.js";
 import { createMonthlyReport } from "./views/monthly_report.js";
+import { createDotReports } from "./views/dot_reports.js";
 
 const ctx = { ...createStore(), ...createUtils() };
 Object.assign(ctx, createRules(ctx));
@@ -18,7 +19,8 @@ Object.assign(ctx, createGuests(ctx));
 Object.assign(ctx, createRooms(ctx));
 Object.assign(ctx, createDaily(ctx));
 Object.assign(ctx, createMonthlyReport(ctx));
-ctx.VIEWS = { dashboard: ctx.dashboardView, bookings: ctx.bookingsView, guests: ctx.guestsView, rooms: ctx.roomsView, daily: ctx.dailyView, monthly: ctx.monthlyReportView };
+Object.assign(ctx, createDotReports(ctx));
+ctx.VIEWS = { dashboard: ctx.dashboardView, bookings: ctx.bookingsView, guests: ctx.guestsView, rooms: ctx.roomsView, daily: ctx.dailyView, monthly: ctx.monthlyReportView, dot: ctx.dotReportsView };
 Object.assign(ctx, createRouter(ctx));
 Object.assign(ctx, createDialogs(ctx));
 
@@ -71,6 +73,16 @@ const actions = {
   "monthly-export-toggle": () => { const menu = $("#monthlyExportMenu"), button = $(".monthly-export-wrap [data-action='monthly-export-toggle']"); menu.hidden = !menu.hidden; button.setAttribute("aria-expanded", String(!menu.hidden)); },
   "monthly-export-csv": () => { const menu = $("#monthlyExportMenu"), button = $(".monthly-export-wrap [data-action='monthly-export-toggle']"); if (menu) menu.hidden = true; if (button) button.setAttribute("aria-expanded", "false"); ctx.exportMonthly(); },
   "monthly-export-pdf": () => window.print(),
+  "dot-month": (d) => ctx.setDotMonth(d.delta),
+  "dot-tab": (d) => { ui.dotTab = d.tab; render(); },
+  "dot-monthly": () => ctx.openDotMonthly(),
+  "dot-settings": () => ctx.openDotSettings(),
+  "dot-save-settings": () => ctx.saveDotSettings(),
+  "dot-print": () => ctx.printDotReport(),
+  "dot-download-pdf": () => ctx.printDotReport(),
+  "dot-export-csv": () => ctx.exportDotCSV(),
+  "dot-export-excel": () => ctx.exportDotExcel(),
+  "dot-lock": () => ctx.openDotMonthly(),
   "add-room": () => { const id = Math.max(0, ...state.rooms.map((room) => room.id)) + 1; roomDialog(id, true); },
   "room-save": () => saveRoom(),
   "room-cancel": () => { ui.roomEditor = null; ui.page = "rooms"; render(); },

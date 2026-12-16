@@ -619,6 +619,87 @@
       .monthly-close-dialog-list { display: grid; gap: 10px; }
       .monthly-close-dialog-list > div { display: flex; align-items: flex-start; gap: 8px; color: var(--text-2); font-size: 12px; }
       .monthly-close-dialog-list > div .i { width: 16px; height: 16px; flex: none; color: var(--primary); }
+      /* DOT report */
+      .dot-report-view { min-width: 0; }
+      .dot-toolbar, .dot-period, .dot-toolbar-actions { display: flex; align-items: center; gap: 8px; }
+      .dot-toolbar { justify-content: space-between; margin-bottom: 14px; }
+      .dot-period > span:first-of-type { margin-left: 3px; color: var(--muted); font-size: 14px; }
+      .dot-period-arrow { width: 34px; min-width: 34px; height: 34px; padding: 0; justify-content: center; }
+      .dot-draft-pill { padding: 4px 10px; border-radius: 999px; background: var(--amber-bg); color: var(--amber); font-size: 11px; font-weight: 600; }
+      .dot-toolbar-actions .btn { height: 38px; font-size: 12px; }
+      .dot-report-tabs-wrap { margin-bottom: 12px; }
+      .dot-tabs { display: flex; align-items: center; gap: 9px; min-width: 0; }
+      .dot-report-tabs { display: flex; align-items: center; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+      .dot-report-tabs button { display: inline-flex; min-height: 30px; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+      .dot-report-tabs button.active { background: var(--primary); color: #fff; font-weight: 600; }
+      .dot-report-tabs button:not(.active):hover { background: var(--table-head); }
+      .dot-validation-banner { display: flex; min-height: 38px; align-items: center; gap: 8px; padding: 8px 11px; margin-bottom: 14px; border: 1px solid var(--amber-border, #f3dfb0); border-radius: var(--r-sm); background: var(--amber-bg); color: var(--amber); font-size: 12px; }
+      .dot-validation-banner .i { width: 14px; height: 14px; flex: none; }
+      .dot-validation-banner strong { white-space: nowrap; }
+      .dot-validation-banner span { color: #8a6724; }
+      .dot-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 13px; align-items: start; }
+      .dot-table-panel, .dot-side-card { padding: 15px; }
+      .dot-panel-head, .dot-side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+      .dot-panel-head h2, .dot-side-card h2 { margin: 0; font-size: 14px; font-weight: 700; }
+      .dot-panel-head > span, .dot-side-head > span { color: var(--muted); font-size: 10px; white-space: nowrap; }
+      .dot-indicator-table { min-width: 480px; }
+      .dot-indicator-table th { height: 34px; padding: 7px 8px; font-size: 11px; }
+      .dot-indicator-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 12px; }
+      .dot-indicator-table th:first-child, .dot-indicator-table td:first-child { width: 36%; }
+      .dot-indicator-table th:nth-child(2), .dot-indicator-table td:nth-child(2) { width: 20%; }
+      .dot-indicator-table td:nth-child(3) { color: var(--muted); }
+      .dot-indicator-table .dot-value { color: var(--ink); font-weight: 600; }
+      .dot-indicator-table .dot-value.muted { color: var(--faint); }
+      .dot-indicator-table .dot-section-row td { padding: 9px 8px 5px; border: 0; background: #fff; color: var(--muted); font-size: 10px; font-weight: 500; }
+      .dot-inline-link { padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 11px; text-align: left; }
+      .dot-inline-link:hover { color: var(--primary); text-decoration: underline; }
+      .dot-sidebar { display: grid; gap: 11px; }
+      .dot-side-card h2 { margin-bottom: 9px; }
+      .dot-side-card .dot-side-head h2 { margin-bottom: 0; }
+      .dot-summary-list { display: grid; gap: 9px; margin: 0; }
+      .dot-summary-list > div { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
+      .dot-summary-list dt { color: var(--muted); }
+      .dot-summary-list dd { margin: 0; color: var(--ink); font-weight: 600; text-align: right; }
+      .dot-summary-list dd.muted { color: var(--faint); }
+      .dot-full-btn { display: flex; width: 100%; height: 34px; min-height: 34px; margin-top: 10px; padding: 0 9px; font-size: 11px; }
+      .dot-check-list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+      .dot-check-list li { display: flex; align-items: flex-start; gap: 7px; }
+      .dot-check-list li > .i { width: 13px; height: 13px; flex: none; margin-top: 1px; }
+      .dot-check-list li.passed > .i { color: var(--green); }
+      .dot-check-list li.failed > .i { color: var(--red); }
+      .dot-check-list li.warning > .i { color: var(--amber); }
+      .dot-check-list li.pending > .i { color: var(--blue); }
+      .dot-check-list strong, .dot-check-list small { display: block; font-size: 11px; font-weight: 500; }
+      .dot-check-list small { margin-top: 2px; color: var(--muted); font-size: 10px; }
+      .dot-check-list .dot-inline-link { display: block; margin-top: 2px; }
+      .dot-muted-note { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+      .dae1b-report { display: grid; gap: 20px; }
+      .dae1b-intro h3, .dae1b-section h3 { margin: 0 0 9px; color: var(--ink); font-size: 14px; font-weight: 700; }
+      .dae1b-intro h2 { margin: 0 0 5px; font-size: 16px; }
+      .dae1b-intro p { margin: 0; color: var(--muted); font-size: 12px; }
+      .dot-demographic-table { min-width: 570px; }
+      .dot-demographic-table th { padding: 9px 8px; font-size: 10px; white-space: nowrap; }
+      .dot-demographic-table td { padding: 11px 8px; border-bottom: 1px solid var(--border); font-size: 12px; }
+      .dot-demographic-table td:not(:first-child), .dot-demographic-table th:not(:first-child) { text-align: right; }
+      .dot-demographic-table th:first-child { text-align: left; }
+      .dot-demographic-table .dot-demographic-total td { background: var(--table-head); font-weight: 700; }
+      .dot-demographic-table .dot-empty-row { color: var(--muted); text-align: left !important; }
+      .dot-monthly-table { min-width: 580px; }
+      .dot-monthly-table th { padding: 9px 7px; font-size: 10px; white-space: nowrap; }
+      .dot-monthly-table td { padding: 9px 7px; border-bottom: 1px solid var(--border); font-size: 12px; white-space: nowrap; }
+      .dot-monthly-table th:not(:first-child), .dot-monthly-table td:not(:first-child) { text-align: right; }
+      .dot-monthly-table .dot-monthly-today td { background: var(--primary-50); }
+      .dot-monthly-table .dot-demographic-total td { background: var(--table-head); border-bottom: 0; font-weight: 700; }
+      .dot-about-card p { margin: 0 0 8px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+      .dot-about-card p:last-child { margin-bottom: 0; }
+      .dot-settings-form { display: grid; gap: 12px; }
+      .dot-settings-form label { display: grid; gap: 5px; color: var(--ink-2); font-size: 12px; }
+      @media print {
+        .dot-toolbar-actions, .dot-report-tabs-wrap, .dot-validation-banner, .dot-sidebar { display: none !important; }
+        .dot-layout { display: block; }
+        .dot-table-panel { border: 0; box-shadow: none; padding: 0; }
+        .dot-indicator-table, .dot-demographic-table, .dot-monthly-table { min-width: 0; }
+      }
       /* Monthly report print preview */
       .monthly-print-preview .app { display: block; min-height: 100vh; background: #e7edf5; }
       .monthly-print-preview .sidebar, .monthly-print-preview .header { display: none !important; }
@@ -1069,3 +1150,57 @@
         color: var(--muted);
         margin: 0;
       }
+
+      /* Shared readable type scale for report screens */
+      .daily-panel-head h2,
+      .daily-side-panel h2,
+      .monthly-panel-head h2,
+      .monthly-card-head h2,
+      .dot-panel-head h2,
+      .dot-side-card h2 { font-size: 16px; }
+
+      .daily-stay-table th,
+      .monthly-table th,
+      .dot-indicator-table th,
+      .dot-demographic-table th,
+      .dot-monthly-table th { font-size: 12px; }
+
+      .daily-stay-table td,
+      .monthly-table td,
+      .monthly-date-link,
+      .dot-indicator-table td,
+      .dot-demographic-table td,
+      .dot-monthly-table td,
+      .daily-summary-list div,
+      .daily-room-status,
+      .daily-room-status strong,
+      .monthly-summary-list > div,
+      .monthly-close-step > span:first-child,
+      .monthly-breakdown-row > div,
+      .dot-summary-list > div,
+      .dot-check-list strong { font-size: 13px; }
+
+      .daily-panel-head > span,
+      .daily-side-note,
+      .daily-empty,
+      .daily-activity-item strong,
+      .daily-activity-item small,
+      .daily-activity-item .pill,
+      .monthly-panel-head > span,
+      .monthly-card-head small,
+      .monthly-summary-list small,
+      .monthly-side-note,
+      .monthly-close-step small,
+      .monthly-breakdown-row small,
+      .monthly-close-step .monthly-pill,
+      .dot-check-list small,
+      .dot-panel-head > span,
+      .dot-side-head > span,
+      .dot-full-btn,
+      .dot-muted-note,
+      .dot-about-card p { font-size: 12px; }
+
+      .daily-stay-table .pill,
+      .monthly-table .monthly-pill,
+      .dot-pill,
+      .dot-draft-pill { font-size: 11px; }
