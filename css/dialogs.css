@@ -16,9 +16,9 @@
       dialog.guest-profile-dialog {
         width: 640px;
         padding: 20px;
-        border: 1px solid #00c8b3;
+        border: 1px solid var(--profile-accent);
         border-radius: var(--r-lg);
-        box-shadow: 0 0 0 1px rgba(0, 200, 179, .16), var(--shadow-dialog);
+        box-shadow: 0 0 0 1px rgba(var(--profile-accent-rgb), .16), var(--shadow-dialog);
       }
       dialog.daily-save-modal { width: 500px; padding: 18px; border-radius: var(--r-lg); }
       dialog.settings-reset-modal { width: 414px; padding: 18px; border-radius: var(--r-lg); }
@@ -404,7 +404,7 @@
       }
       .input {
         width: 100%;
-        height: 40px;
+        height: 42px;
         padding: 0 12px;
         background: #fff;
         border: 1px solid var(--border-input);
@@ -544,3 +544,46 @@
       .import-error,
       .import-dialog-actions .btn { font-size: 12px; }
       .import-step b { font-size: 12px; }
+
+      /* Shared detail scale for booking and guest dialogs */
+      .guest-profile-lead strong,
+      .guest-profile-metrics strong,
+      .guest-profile-section-head h3,
+      .manage-metrics strong,
+      .manage-guest strong,
+      .guest-history-row strong { font-size: 14px; }
+      .guest-profile-head .pill,
+      .guest-profile-lead small,
+      .guest-profile-metrics span,
+      .guest-profile-metrics small,
+      .guest-profile-section-head span,
+      .guest-detail-grid span,
+      .guest-detail-grid strong,
+      .guest-history-row small,
+      .guest-history-row .pill,
+      .manage-content .dlg-head .pill,
+      .manage-guest small,
+      .manage-metrics .label,
+      .manage-metrics small,
+      .manage-step,
+      .manage-date .help { font-size: 12px; }
+      .guest-detail-grid strong,
+      .guest-history-row strong,
+      .manage-metrics strong { font-size: 13px; }
+      .guest-profile-actions .btn,
+      .manage-actions .btn { font-size: 13px; }
+
+      /* Detail text and controls in save and restore dialogs */
+      .daily-save-date strong,
+      .daily-save-metrics strong,
+      .daily-save-check-head strong { font-size: 14px; }
+      .daily-save-date small,
+      .daily-save-metrics span,
+      .daily-save-metrics small,
+      .daily-save-check-head span,
+      .daily-save-checks li,
+      .daily-save-footnote,
+      .daily-save-actions .btn { font-size: 12px; }
+      .daily-save-heading h2 { font-size: 18px; }
+      .daily-save-heading .pill { height: 24px; font-size: 12px; }
+      .settings-irreversible { font-size: 11px; }

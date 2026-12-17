@@ -31,12 +31,20 @@
         --green: #25794d;
         --amber-bg: #fff0d4;
         --amber: #906210;
+        --amber-border: #f3dfb0;
         --blue-bg: #e0edff;
         --blue: #255db3;
         --grey-bg: #edf0f4;
         --grey: #65758a;
         --red-bg: #fde8e8;
         --red: #a33a3a;
+        --red-border: #ebbaba;
+        --profile-accent: #00c8b3;
+        --profile-accent-rgb: 0, 200, 179;
+        /* charts */
+        --chart-available: #bfe5cf;
+        --chart-reserved: #f0bf4a;
+        --chart-maintenance: #b4bfcc;
         /* shape */
         --r-sm: 8px;
         --r-md: 10px;

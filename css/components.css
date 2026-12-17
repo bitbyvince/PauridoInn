@@ -27,7 +27,7 @@
       }
       .btn.danger {
         color: var(--red);
-        border-color: #ebbaba;
+        border-color: var(--red-border);
       }
       .btn.danger:hover {
         background: var(--red-bg);
@@ -342,21 +342,21 @@
       .guest-col-stay { width: 14%; }
       .guest-col-status { width: 12%; }
       .guest-col-actions { width: 17%; }
-      .guest-table th { height: 36px; padding: 0 8px; font-size: 11px; }
-      .guest-table td { height: 48px; padding: 7px 8px; font-size: 13px; font-weight: 500; }
+      .guest-table th { height: 36px; padding: 0 8px; font-size: 12px; }
+      .guest-table td { height: 52px; padding: 7px 8px; font-size: 13px; font-weight: 500; }
       .guest-table .guest-name { font-size: 13px; font-weight: 700; }
-      .guest-table .subline { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 400; }
-      .guest-table .pill { height: 20px; padding: 0 8px; font-size: 10px; }
+      .guest-table .subline { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; }
+      .guest-table .pill { height: 24px; padding: 0 8px; font-size: 12px; }
       .pill.Guest { background: var(--table-head); color: var(--muted); }
       .guest-actions { padding-left: 2px; text-align: left; }
       .guest-action-buttons { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
-      .guest-table .btn.sm { height: 30px; padding: 0 10px; font-size: 11px; }
-      .guest-duplicate { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 9px 10px; border: 1px solid #f3dfae; border-radius: var(--r-sm); background: var(--amber-bg); color: var(--amber); font-size: 12px; }
+      .guest-table .btn.sm { height: 34px; padding: 0 10px; font-size: 13px; }
+      .guest-duplicate { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 9px 10px; border: 1px solid var(--amber-border); border-radius: var(--r-sm); background: var(--amber-bg); color: var(--amber); font-size: 12px; }
       .guest-duplicate[hidden] { display: none; }
       .guest-duplicate > span { flex: 1; min-width: 0; }
       .guest-duplicate strong, .guest-duplicate small { display: block; }
       .guest-duplicate small { margin-top: 2px; font-size: 11px; }
-      .guest-duplicate .btn { height: 30px; padding: 0 9px; border-color: #ead49b; font-size: 11px; }
+      .guest-duplicate .btn { height: 34px; padding: 0 9px; border-color: var(--amber-border); font-size: 12px; }
       .guest-birth-fields { margin-top: 8px; }
       .guest-completeness { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
       .guest-completeness strong { color: var(--ink); font-weight: 600; }
@@ -460,16 +460,16 @@
       .daily-side-stack { display: grid; grid-template-rows: auto 1fr; gap: 12px; }
       .daily-status-bar { display: flex; height: 8px; overflow: hidden; border-radius: 999px; background: var(--track); margin: 7px 0 10px; }
       .daily-status-bar i.Occupied { background: var(--primary); }
-      .daily-status-bar i.Reserved { background: #f0bf4a; }
-      .daily-status-bar i.Available { background: #bfe5cf; }
-      .daily-status-bar i.Maintenance { background: #b4bfcc; }
+      .daily-status-bar i.Reserved { background: var(--chart-reserved); }
+      .daily-status-bar i.Available { background: var(--chart-available); }
+      .daily-status-bar i.Maintenance { background: var(--chart-maintenance); }
       .daily-room-status { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 7px; padding: 3px 0; color: var(--muted); font-size: 11px; }
       .daily-room-status strong { color: var(--ink); font-size: 12px; font-weight: 600; }
       .daily-status-dot { width: 8px; height: 8px; border-radius: 50%; }
       .daily-status-dot.Occupied { background: var(--primary); }
-      .daily-status-dot.Reserved { background: #f0bf4a; }
-      .daily-status-dot.Available { background: #bfe5cf; }
-      .daily-status-dot.Maintenance { background: #b4bfcc; }
+      .daily-status-dot.Reserved { background: var(--chart-reserved); }
+      .daily-status-dot.Available { background: var(--chart-available); }
+      .daily-status-dot.Maintenance { background: var(--chart-maintenance); }
       .daily-side-note, .daily-empty { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
       .daily-summary-list { display: grid; gap: 9px; margin: 10px 0 0; }
       .daily-summary-list div { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
@@ -515,8 +515,8 @@
       .daily-paper-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
       .daily-paper-section h2, .daily-paper-bottom h2 { margin: 0; font-size: 10px; font-weight: 700; }
       .daily-paper-section-head > span { color: var(--muted); font-size: 8px; }
-      .daily-paper table { width: 100%; border-collapse: collapse; font-size: 8px; }
-      .daily-paper th { padding: 5px 6px; background: var(--table-head); color: var(--muted); font-size: 8px; font-weight: 600; }
+      .daily-paper table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      .daily-paper th { padding: 5px 6px; background: var(--table-head); color: var(--muted); font-size: 10px; font-weight: 600; }
       .daily-paper td { padding: 5px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
       .daily-paper tr:last-child td { border-bottom: 0; }
       .daily-paper .print-empty { color: var(--muted); }
@@ -727,11 +727,11 @@
       .monthly-paper-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
       .monthly-paper-section h2, .monthly-paper-bottom h2 { margin: 0; font-size: 10px; }
       .monthly-paper-section-head span { color: #687b91; font-size: 8px; }
-      .monthly-paper table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-      .monthly-paper th { padding: 5px 4px; background: #f2f5f9; color: #506783; font-size: 9px; font-weight: 600; text-align: left; }
+      .monthly-paper table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+      .monthly-paper th { padding: 5px 4px; background: var(--table-head); color: var(--muted); font-size: 10px; font-weight: 600; text-align: left; }
       .monthly-paper th:not(:first-child), .monthly-paper td:not(:first-child) { text-align: right; }
       .monthly-paper th:first-child { width: 24%; }
-      .monthly-paper td { padding: 3px 4px; border-bottom: 1px solid #e8edf3; font-size: 9px; line-height: 1.15; }
+      .monthly-paper td { padding: 4px; border-bottom: 1px solid var(--border); font-size: 11px; line-height: 1.2; }
       .monthly-paper .monthly-print-today td, .monthly-paper .monthly-print-total td { background: #f0f5fd; }
       .monthly-paper .monthly-print-total td { border-bottom: 0; font-weight: 700; }
       .monthly-paper-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
@@ -1009,7 +1009,7 @@
       .room-stat .note { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .room-inventory, .room-directory, .availability-panel { padding: 16px; margin-bottom: 14px; }
       .room-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
-      .room-panel-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+      .room-panel-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
       .room-panel-head > span, .room-panel-head > div > span { color: var(--muted); font-size: 12px; }
       .room-panel-head .legend { font-size: 14px; gap: 14px; }
       .room-panel-head .legend .legend-hint { font-size: 12px; }
@@ -1019,7 +1019,8 @@
       .room-add { height: 36px; color: var(--primary); border-color: var(--primary); }
       .room-directory .table-wrap { overflow-x: auto; }
       .room-table { min-width: 850px; }
-      .room-table th, .room-table td { padding: 11px 8px; }
+      .room-table th { height: 36px; padding: 0 8px; }
+      .room-table td { height: 52px; padding: 6px 8px; }
       .room-table td { white-space: nowrap; }
       .room-table td:first-child, .room-table td:nth-child(5), .room-table td:nth-child(6) { white-space: normal; }
       .room-table .subline { display: block; margin-top: 2px; }
@@ -1168,7 +1169,7 @@
       .rate-sidebar { display: grid; gap: 12px; }
       .rate-card { min-width: 0; }
       .rate-card > .fl { margin-top: 8px; }
-      .rate-card > .input { width: 100%; height: 36px; min-height: 36px; margin-top: 4px; font-size: 12px; }
+      .rate-card > .input { width: 100%; height: 42px; min-height: 42px; margin-top: 4px; font-size: 12px; }
       .rate-card .rate-hint { display: block; margin: 7px 0; color: var(--muted); font-size: 10px; }
       .rate-wide { display: flex; width: 100%; min-height: 34px; height: 34px; margin-top: 7px; font-size: 11px; }
       .rate-wide .i { width: 14px; height: 14px; }
@@ -1209,7 +1210,7 @@
       .rate-dialog-metrics strong { margin: 2px 0; color: var(--ink); font-size: 12px; }
       .rate-dialog-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       .rate-dialog-field { display: grid; gap: 5px; color: var(--ink-2); font-size: 11px; }
-      .rate-dialog-field .input { height: 36px; min-height: 36px; font-size: 12px; }
+      .rate-dialog-field .input { height: 42px; min-height: 42px; font-size: 12px; }
       .rate-apply-scope { display: grid; gap: 7px; padding: 0; margin: 2px 0 0; border: 0; }
       .rate-apply-scope legend { padding: 0; margin-bottom: 5px; color: var(--ink-2); font-size: 12px; font-weight: 700; }
       .rate-scope-option { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 7px 10px; border: 1px solid var(--border-input); border-radius: var(--r-sm); cursor: pointer; }
@@ -1241,12 +1242,12 @@
       .settings-card-head > span { color: var(--muted); font-size: 10px; text-align: right; }
       .settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
       .settings-field { display: grid; gap: 5px; min-width: 0; color: var(--ink-2); font-size: 10px; }
-      .settings-field .input { width: 100%; height: 34px; min-height: 34px; padding: 0 9px; font-size: 11px; }
+      .settings-field .input { width: 100%; height: 42px; min-height: 42px; padding: 0 12px; font-size: 11px; }
       .settings-field .input.readonly { background: var(--table-head); color: var(--text-2); }
       .settings-field small { color: var(--muted); font-size: 9px; }
       .settings-span-2 { grid-column: 1 / -1; }
       .settings-form-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 8px; }
-      .settings-form-actions .btn { min-width: 62px; height: 32px; font-size: 11px; }
+      .settings-form-actions .btn { min-width: 62px; height: 34px; font-size: 11px; }
       .settings-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 6px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
       .settings-toggle-row > span, .settings-toggle-row strong, .settings-toggle-row small { display: block; }
       .settings-toggle-row strong { color: var(--ink); font-size: 11px; font-weight: 500; }
@@ -1272,10 +1273,10 @@
       .settings-country-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
       .settings-country-row > div, .settings-country-row small { display: block; }
       .settings-country-row small { margin-top: 3px; color: var(--muted); font-size: 9px; }
-      .settings-country-row .btn { height: 28px; font-size: 10px; }
+      .settings-country-row .btn { height: 34px; font-size: 10px; }
       .settings-table-head, .settings-user-row { display: grid; grid-template-columns: 1.2fr .8fr .7fr .6fr; align-items: center; gap: 8px; }
-      .settings-table-head { min-height: 25px; padding: 0 8px; border-radius: 6px; background: var(--table-head); color: var(--muted); font-size: 9px; }
-      .settings-user-row { min-height: 44px; padding: 0 8px; color: var(--ink-2); font-size: 10px; }
+      .settings-table-head { min-height: 36px; padding: 0 8px; border-radius: 6px; background: var(--table-head); color: var(--muted); font-size: 9px; }
+      .settings-user-row { min-height: 52px; padding: 0 8px; color: var(--ink-2); font-size: 10px; }
       .settings-user-row strong { color: var(--ink); font-weight: 500; }
       .settings-signed-in { display: inline-flex; padding: 3px 8px; border-radius: 999px; background: var(--green-bg); color: var(--green); font-size: 9px; font-weight: 600; }
       .settings-info-banner { display: flex; align-items: center; gap: 7px; margin: 0; padding: 8px 9px; border-radius: 8px; background: var(--primary-50); color: var(--ink-2); font-size: 10px; }
@@ -1285,7 +1286,7 @@
       .settings-action-row > div, .settings-action-row strong, .settings-action-row small { display: block; }
       .settings-action-row strong { color: var(--ink); font-size: 11px; font-weight: 500; }
       .settings-action-row small { margin-top: 2px; color: var(--muted); font-size: 9px; }
-      .settings-action-row .btn { height: 29px; padding: 0 10px; font-size: 10px; }
+      .settings-action-row .btn { height: 34px; padding: 0 10px; font-size: 10px; }
       .settings-country-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px 10px; max-height: 50vh; overflow: auto; }
       .settings-country-list span { padding: 7px 4px; border-bottom: 1px solid var(--border); color: var(--ink-2); font-size: 12px; }
 
@@ -1453,4 +1454,37 @@
       .daily-stay-table .pill,
       .monthly-table .monthly-pill,
       .dot-pill,
-      .dot-draft-pill { font-size: 11px; }
+      .dot-draft-pill,
+      .guest-table .pill { font-size: 12px; }
+
+      /* Status labels use the same height across registers and dialogs */
+      .pill,
+      .monthly-pill,
+      .dot-pill,
+      .dot-draft-pill,
+      .settings-signed-in { min-height: 24px; }
+
+      .monthly-close-intro strong { font-size: 14px; }
+      .monthly-close-metrics strong { font-size: 13px; }
+      .monthly-close-check-head,
+      .monthly-close-checks li,
+      .monthly-close-footnote { font-size: 12px; }
+      .monthly-close-metrics span,
+      .monthly-close-metrics small,
+      .monthly-close-check-head span { font-size: 12px; }
+      .monthly-close-step > span:first-child { font-size: 13px; }
+      .monthly-close-step small { font-size: 12px; }
+      .monthly-close-step .monthly-pill { min-height: 24px; font-size: 12px; }
+
+      /* Shared component sizes for the main register screens */
+      .room-table td { font-size: 13px; }
+      .room-table .subline { color: var(--muted); font-size: 12px; }
+      .room-row-actions .btn { font-size: 13px; }
+      .guest-table .btn.sm { font-size: 13px; }
+
+      /* Standard display style for dashboard and report metric cards */
+      .guest-stat .value,
+      .room-stat .value,
+      .daily-stat .value,
+      .monthly-stat strong,
+      .rate-stat .value { font-size: 28px; }
