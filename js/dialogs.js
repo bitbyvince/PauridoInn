@@ -2,8 +2,11 @@
 export function createDialogs(ctx) {
   const { state, save, ui, $, esc, money, icon, fmtShort, fmtRange, fmtLong, addDays, nights, guests, estimate, stay, roomStatus, bookingConflict, render, pill } = ctx;
     const modal = $("#modal");
+    let pendingBookingPayment = null;
     function show(html) {
       modal.classList.remove("manage-dialog");
+      modal.classList.remove("bill-dialog-modal");
+      modal.classList.remove("bill-payment-confirm-modal");
       modal.classList.remove("guest-profile-dialog");
       modal.classList.remove("daily-save-modal");
       modal.classList.remove("monthly-close-modal");
@@ -15,6 +18,8 @@ export function createDialogs(ctx) {
     function closeModal() {
       if (modal.open) modal.close();
       modal.classList.remove("manage-dialog");
+      modal.classList.remove("bill-dialog-modal");
+      modal.classList.remove("bill-payment-confirm-modal");
       modal.classList.remove("guest-profile-dialog");
       modal.classList.remove("daily-save-modal");
       modal.classList.remove("monthly-close-modal");
@@ -30,6 +35,127 @@ export function createDialogs(ctx) {
     }
     const dlgHead = (title, extra = "") =>
       `<div class="dlg-head"><h2 id="dlgTitle">${title}${extra}</h2><button class="icon-btn" data-action="close" aria-label="Close">${icon("close", "sm")}</button></div>`;
+
+    function billAmounts(booking) {
+      const items = Array.isArray(booking.billItems) ? booking.billItems : [];
+      const extras = items.reduce((total, item) => total + Math.max(0, Number(item.amount) || 0), 0);
+      const discount = Math.max(0, Number(booking.discountAmount) || 0);
+      const tax = Math.max(0, Number(booking.taxAmount) || 0);
+      const service = Math.max(0, Number(booking.serviceAmount) || 0);
+      const total = Math.max(0, estimate(booking) + extras - discount + tax + service);
+      const payments = Array.isArray(booking.payments) ? booking.payments : [];
+      const received = payments.reduce((sum, payment) => sum + Math.max(0, Number(payment.amount) || 0), 0);
+      const deposit = Math.max(0, Number(booking.deposit) || 0);
+      return { items, extras, discount, tax, service, total, payments, received, deposit, balance: Math.max(0, total - deposit - received) };
+    }
+
+    function bookingBill(id) {
+      const booking = state.bookings.find((item) => item.id === Number(id));
+      if (!booking) return;
+      const room = state.rooms.find((item) => item.id === booking.room);
+      const bill = billAmounts(booking);
+      const nightsCount = nights(booking.start, booking.end);
+      const extraNames = (state.extraCharges || []).map((item) => esc(item.name)).join(", ") || "No extra charges configured";
+      const extraLines = bill.items.length
+        ? bill.items.map((item) => `<div class="bill-line bill-indent"><span>${esc(item.name)}</span><strong>${money(item.amount)}</strong></div>`).join("")
+        : `<div class="bill-line bill-indent"><span>Extras <small>${extraNames} · none posted</small></span><strong>${money(0)}</strong></div>`;
+      const paymentLines = bill.payments.length
+        ? bill.payments.map((payment) => `<div class="bill-line bill-indent"><span>${esc(payment.method)} <small>${esc(fmtShort(payment.date || ui.today))}${payment.receipt ? ` · ${esc(payment.receipt)}` : ""}</small></span><strong>${money(payment.amount)}</strong></div>`).join("")
+        : `<div class="bill-line bill-indent"><span>Payments received <small>No payments yet</small></span><strong>${money(0)}</strong></div>`;
+      const rateEnabled = !!(state.rateSettings?.tax || state.rateSettings?.service);
+      show(`<div class="booking-bill-dialog">
+        <div class="dlg-head bill-head"><h2>Bill · BK-${booking.id} ${pill(booking.status)}</h2><button class="icon-btn" data-action="close" aria-label="Close">${icon("close", "sm")}</button></div>
+        <div class="bill-guest"><strong>${esc(booking.name)}</strong><small>Room ${booking.room} · ${esc(room?.type || "Room")} · ${fmtRange(booking.start, booking.end)} · ${guests(booking)} guest${guests(booking) === 1 ? "" : "s"}</small></div>
+        <section class="bill-lines"><div class="bill-section-head"><strong>Charges</strong><span>${nightsCount} night${nightsCount === 1 ? "" : "s"}</span></div>
+          <div class="bill-line"><span>Room ${booking.room} · ${esc(room?.type || "Room")} <small>${money(booking.rate || room?.rate || 0)} × ${nightsCount} nights</small></span><strong>${money(estimate(booking))}</strong></div>
+          ${extraLines}
+          <div class="bill-line"><span>Discount <small>${bill.discount ? "Applied" : "None"}</small></span><strong>−${money(bill.discount)}</strong></div>
+          <div class="bill-line"><span>Tax and service charge <small>${rateEnabled ? "On" : "Off"}</small></span><strong>${money(bill.tax + bill.service)}</strong></div>
+          <div class="bill-line bill-total"><strong>Total</strong><strong>${money(bill.total)}</strong></div>
+          <div class="bill-line"><span>Deposit paid</span><strong>−${money(bill.deposit)}</strong></div>
+          ${paymentLines}
+        </section>
+        <div class="bill-balance"><span><small>Balance due</small><small>Due at check-out on ${fmtShort(booking.end)}</small></span><strong>${money(bill.balance)}</strong></div>
+        <form class="bill-payment" id="bookingPaymentForm" data-booking-id="${booking.id}">
+          <div class="bill-section-head"><strong>Record payment</strong><small>Receipt no. assigned on save</small></div>
+          <div class="bill-payment-fields"><label class="bill-field">Method<select class="input" name="method"><option>Cash</option><option>GCash</option><option>Card</option><option>Bank transfer</option><option>Other</option></select></label><label class="bill-field">Amount<input class="input" name="amount" type="number" min="0.01" max="${bill.balance.toFixed(2)}" step="0.01" value="${bill.balance.toFixed(2)}" ${bill.balance <= 0 ? "disabled" : "required"}></label></div>
+          <p class="bill-error" id="billPaymentError" hidden></p>
+          <div class="bill-actions"><button type="button" class="btn" data-action="close">Close</button><span></span><button type="button" class="btn" data-action="bill-print" data-id="${booking.id}">Print bill</button><button class="btn primary" type="submit" ${bill.balance <= 0 ? "disabled" : ""}>Record payment</button></div>
+        </form>
+      </div>`);
+      modal.classList.add("bill-dialog-modal");
+    }
+
+    function saveBookingPayment(form) {
+      const booking = state.bookings.find((item) => item.id === Number(form.dataset.bookingId));
+      if (!booking) return;
+      const amount = Number(form.elements.amount.value);
+      const bill = billAmounts(booking);
+      const error = $("#billPaymentError");
+      if (!Number.isFinite(amount) || amount <= 0) {
+        error.textContent = "Enter a payment amount greater than zero.";
+        error.hidden = false;
+        return;
+      }
+      if (amount > bill.balance + 0.0001) {
+        error.textContent = `Payment cannot exceed the balance due of ${money(bill.balance)}.`;
+        error.hidden = false;
+        return;
+      }
+      pendingBookingPayment = { bookingId: booking.id, amount, method: form.elements.method.value };
+      show(`<div class="payment-confirmation">
+        <div class="dlg-head"><h2>Confirm payment</h2><button class="icon-btn" data-action="bill-payment-cancel" aria-label="Close">${icon("close", "sm")}</button></div>
+        <p class="payment-confirmation-copy">Review the payment before adding it to this booking.</p>
+        <div class="payment-confirmation-booking"><span>Booking</span><strong>BK-${booking.id} · ${esc(booking.name)}</strong></div>
+        <div class="payment-confirmation-row"><span>Method</span><strong>${esc(pendingBookingPayment.method)}</strong></div>
+        <div class="payment-confirmation-amount"><span>Amount received</span><strong>${money(amount)}</strong></div>
+        <p class="payment-confirmation-note">A receipt number will be assigned when the payment is saved.</p>
+        <div class="payment-confirmation-actions"><button class="btn" data-action="bill-payment-cancel">Cancel</button><button class="btn primary" data-action="bill-payment-confirm">Confirm payment</button></div>
+      </div>`);
+      modal.classList.add("bill-payment-confirm-modal");
+    }
+
+    function cancelBookingPayment() {
+      const bookingId = pendingBookingPayment?.bookingId;
+      pendingBookingPayment = null;
+      if (bookingId) bookingBill(bookingId);
+      else closeModal();
+    }
+
+    function confirmBookingPayment() {
+      const pending = pendingBookingPayment;
+      if (!pending) return;
+      const booking = state.bookings.find((item) => item.id === pending.bookingId);
+      if (!booking) { pendingBookingPayment = null; closeModal(); return; }
+      const bill = billAmounts(booking);
+      if (pending.amount > bill.balance + 0.0001) {
+        pendingBookingPayment = null;
+        bookingBill(booking.id);
+        toast("The balance changed. Review the bill and try again.");
+        return;
+      }
+      const payments = Array.isArray(booking.payments) ? booking.payments : (booking.payments = []);
+      const receipt = `RCP-${booking.id}-${String(payments.length + 1).padStart(3, "0")}`;
+      payments.push({ amount: pending.amount, method: pending.method, date: ui.today, receipt });
+      pendingBookingPayment = null;
+      save();
+      bookingBill(booking.id);
+      toast(`Payment recorded · ${receipt}`);
+    }
+
+    function printBookingBill(id) {
+      const booking = state.bookings.find((item) => item.id === Number(id));
+      if (!booking) return;
+      const room = state.rooms.find((item) => item.id === booking.room);
+      const bill = billAmounts(booking);
+      const popup = window.open("", "_blank", "width=760,height=900");
+      if (!popup) { toast("Allow pop-ups to print the bill."); return; }
+      popup.opener = null;
+      const paymentRows = bill.payments.map((payment) => `<tr><td>${esc(payment.date || ui.today)}</td><td>${esc(payment.method)}</td><td>${esc(payment.receipt || "—")}</td><td>${money(payment.amount)}</td></tr>`).join("") || `<tr><td colspan="4">No payments received</td></tr>`;
+      popup.document.open();
+      popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Bill BK-${booking.id}</title><style>body{font:14px Arial,sans-serif;color:#20334d;margin:40px}header{display:flex;justify-content:space-between;border-bottom:1px solid #e0e7ef;padding-bottom:18px}h1{font-size:22px;margin:0 0 6px}h2{font-size:16px;margin:24px 0 10px}.muted{color:#687b91;font-size:12px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e0e7ef}th{background:#f2f5f9;color:#687b91;font-size:12px}.amount{text-align:right}.total{font-weight:700;background:#f2f5f9}.balance{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:14px;background:#f2f7ff;border-radius:8px;font-weight:700;font-size:20px}@media print{body{margin:0}}</style></head><body><header><div><h1>${esc(state.name)}</h1><div class="muted">Itemized bill · BK-${booking.id}</div></div><div style="text-align:right"><strong>${esc(booking.status)}</strong><div class="muted">${esc(ui.today)}</div></div></header><p><strong>${esc(booking.name)}</strong><br><span class="muted">Room ${booking.room} · ${esc(room?.type || "Room")} · ${fmtRange(booking.start, booking.end)}</span></p><h2>Charges</h2><table><thead><tr><th>Description</th><th>Quantity</th><th class="amount">Amount</th></tr></thead><tbody><tr><td>Room ${booking.room} · ${esc(room?.type || "Room")}</td><td>${nights(booking.start, booking.end)} nights</td><td class="amount">${money(estimate(booking))}</td></tr>${bill.items.map((item) => `<tr><td>${esc(item.name)}</td><td>1</td><td class="amount">${money(item.amount)}</td></tr>`).join("")}<tr><td>Discount</td><td></td><td class="amount">−${money(bill.discount)}</td></tr><tr><td>Tax and service charge</td><td></td><td class="amount">${money(bill.tax + bill.service)}</td></tr><tr class="total"><td colspan="2">Total</td><td class="amount">${money(bill.total)}</td></tr><tr><td colspan="2">Deposit paid</td><td class="amount">−${money(bill.deposit)}</td></tr></tbody></table><h2>Payments received</h2><table><thead><tr><th>Date</th><th>Method</th><th>Receipt</th><th class="amount">Amount</th></tr></thead><tbody>${paymentRows}</tbody></table><div class="balance"><span>Balance due</span><span>${money(bill.balance)}</span></div><script>window.addEventListener('load',()=>window.print())<\/script></body></html>`);
+      popup.document.close();
+    }
 
     /* ---- quick check-in / check-out picker (Dashboard buttons) ---- */
     function quickDialog(kind) {
@@ -457,6 +583,7 @@ ${
         return;
       }
       const room = state.rooms.find((r) => r.id === b.room);
+      const bill = billAmounts(b);
       const isReserved = b.status === "Reserved",
         isInHouse = b.status === "Checked-in";
       const active =
@@ -488,6 +615,7 @@ ${
       show(`<div class="manage-content"><div class="dlg-head"><h2 id="dlgTitle">Booking BK-${id} ${pill(b.status)}</h2><button class="icon-btn" data-action="close" aria-label="Close">${icon("close", "sm")}</button></div>
         <p class="manage-guest"><strong>${esc(b.name)}</strong><small>Room ${b.room} · ${esc(room?.type || "Room")} · ${esc(b.nation)}, resides in ${esc(b.residence)}</small></p>
         <div class="manage-metrics"><div><span class="label">Stay</span><strong>${fmtShort(b.start)} – ${fmtShort(b.end)} ${b.end.slice(0, 4)}</strong><small>${nights(b.start, b.end)} nights</small></div><div><span class="label">Guests</span><strong>${guests(b)}</strong><small>${b.female} female · ${b.male} male</small></div><div><span class="label">Estimate</span><strong>${money(estimate(b))}</strong><small>${money(b.rate)} per night</small></div></div>
+        <div class="manage-balance"><div><span>Balance due</span><strong>${money(bill.balance)}</strong></div><div><small>Estimated total ${money(bill.total)}</small><small>Deposit paid ${money(bill.deposit)}</small></div><button type="button" class="btn sm" data-action="bill-view" data-id="${id}">View bill</button></div>
         ${timeline}${dateId}<div class="manage-actions">${actions}</div></div>`);
       modal.classList.add("manage-dialog");
     }
@@ -762,5 +890,5 @@ ${
       modal.classList.add("guest-profile-dialog");
     }
 
-    return { show, closeModal, toast, quickDialog, manage, transition, doCancel, bookingDialog, bookingFormView, bookingFormRead, fillBookingGuest, refreshBookingForm, saveBookingForm, roomDialog, roomFormView, roomFormRead, refreshRoomForm, saveRoom, guestDialog, guestFormView, guestFormRead, refreshGuestForm, saveGuest, useExistingGuest, allowDuplicateGuest, viewGuest };
+    return { show, closeModal, toast, quickDialog, manage, bookingBill, saveBookingPayment, cancelBookingPayment, confirmBookingPayment, printBookingBill, transition, doCancel, bookingDialog, bookingFormView, bookingFormRead, fillBookingGuest, refreshBookingForm, saveBookingForm, roomDialog, roomFormView, roomFormRead, refreshRoomForm, saveRoom, guestDialog, guestFormView, guestFormRead, refreshGuestForm, saveGuest, useExistingGuest, allowDuplicateGuest, viewGuest };
 }

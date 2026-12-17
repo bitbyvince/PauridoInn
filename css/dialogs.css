@@ -587,3 +587,76 @@
       .daily-save-heading h2 { font-size: 18px; }
       .daily-save-heading .pill { height: 24px; font-size: 12px; }
       .settings-irreversible { font-size: 11px; }
+
+      /* Booking balance summary and itemized bill */
+      .manage-balance { display: grid; grid-template-columns: minmax(120px, .8fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 10px; margin: 12px 0; border: 1px solid var(--border-input); border-radius: var(--r-sm); background: #fff; }
+      .manage-balance > div:first-child,
+      .manage-balance > div:nth-child(2) { display: grid; gap: 2px; }
+      .manage-balance > div:first-child span,
+      .manage-balance > div:nth-child(2) small { color: var(--muted); font-size: 12px; }
+      .manage-balance > div:first-child strong { color: var(--ink); font-size: 14px; }
+      .manage-balance .btn { height: 34px; font-size: 12px; }
+      dialog.bill-dialog-modal { width: 520px; max-width: calc(100vw - 28px); padding: 18px; border-radius: var(--r-lg); }
+      dialog.bill-payment-confirm-modal { width: 430px; max-width: calc(100vw - 28px); padding: 20px; border-radius: var(--r-lg); }
+      .payment-confirmation { display: grid; gap: 12px; }
+      .payment-confirmation .dlg-head { margin: 0; }
+      .payment-confirmation .dlg-head h2 { margin: 0; font-size: 18px; }
+      .payment-confirmation .dlg-head .icon-btn { width: 28px; height: 28px; }
+      .payment-confirmation-copy,
+      .payment-confirmation-note { margin: 0; color: var(--muted); font-size: 12px; }
+      .payment-confirmation-booking,
+      .payment-confirmation-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
+      .payment-confirmation-booking > span,
+      .payment-confirmation-row > span { color: var(--muted); }
+      .payment-confirmation-booking strong,
+      .payment-confirmation-row strong { color: var(--ink); font-weight: 600; text-align: right; }
+      .payment-confirmation-amount { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--r-sm); background: var(--primary-50); }
+      .payment-confirmation-amount span { color: var(--ink-2); font-size: 13px; }
+      .payment-confirmation-amount strong { color: var(--ink); font-size: 22px; }
+      .payment-confirmation-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+      .payment-confirmation-actions .btn { min-height: 38px; font-size: 13px; }
+      .booking-bill-dialog { display: grid; gap: 10px; }
+      .booking-bill-dialog .bill-head { gap: 8px; margin: 0; }
+      .booking-bill-dialog .bill-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; }
+      .booking-bill-dialog .bill-head .pill { flex: none; height: 24px; font-size: 12px; }
+      .booking-bill-dialog .bill-head .icon-btn { width: 28px; height: 28px; margin-left: auto; flex: none; }
+      .bill-guest { display: grid; gap: 2px; }
+      .bill-guest strong { font-size: 14px; }
+      .bill-guest small { color: var(--muted); font-size: 12px; }
+      .bill-lines { display: grid; gap: 1px; }
+      .bill-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+      .bill-section-head strong { font-size: 13px; }
+      .bill-section-head > span,
+      .bill-section-head > small { color: var(--muted); font-size: 12px; }
+      .bill-line { display: flex; min-height: 30px; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+      .bill-line > span { min-width: 0; }
+      .bill-line > span small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+      .bill-line > strong { flex: none; font-size: 13px; font-weight: 600; }
+      .bill-line.bill-indent { padding-left: 10px; color: var(--muted); }
+      .bill-line.bill-indent > strong { color: var(--ink-2); }
+      .bill-line.bill-total { min-height: 36px; border-bottom: 0; font-weight: 700; }
+      .bill-line.bill-total > strong { color: var(--ink); font-size: 14px; }
+      .bill-balance { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 11px; border-radius: var(--r-sm); background: var(--primary-50); }
+      .bill-balance > span { display: grid; gap: 2px; }
+      .bill-balance small { color: var(--muted); font-size: 12px; }
+      .bill-balance > strong { color: var(--ink); font-size: 22px; white-space: nowrap; }
+      .bill-payment { display: grid; gap: 8px; }
+      .bill-payment-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .bill-field { display: grid; gap: 5px; color: var(--ink-2); font-size: 12px; }
+      .bill-field .input { height: 42px; min-height: 42px; font-size: 13px; }
+      .bill-error { margin: 0; color: var(--red); font-size: 12px; }
+      .bill-error[hidden] { display: none; }
+      .bill-actions { display: flex; align-items: center; gap: 8px; margin-top: 1px; }
+      .bill-actions > span { flex: 1; }
+      .bill-actions .btn { height: 36px; padding: 0 12px; font-size: 12px; }
+      .bill-actions .btn:disabled { opacity: .5; cursor: not-allowed; }
+      @media (max-width: 520px) {
+        dialog.bill-dialog-modal { padding: 15px; }
+        dialog.bill-payment-confirm-modal { padding: 16px; }
+        .manage-balance { grid-template-columns: 1fr auto; }
+        .manage-balance > div:nth-child(2) { grid-column: 1; }
+        .manage-balance .btn { grid-column: 2; grid-row: 1 / span 2; }
+        .bill-actions { flex-wrap: wrap; }
+        .bill-actions > span { display: none; }
+        .bill-actions .btn { flex: 1; }
+      }
