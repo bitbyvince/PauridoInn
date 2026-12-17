@@ -1324,6 +1324,61 @@
       .intern-task-label { color: var(--ink-2); font-size: 11px; line-height: 1.35; }
       .intern-task-row.done .intern-task-label { color: var(--muted); text-decoration: line-through; }
 
+      /* Match Rates & Charges typography to the report screens */
+      .rate-stat .label,
+      .rate-panel-head > span,
+      .rate-card .fl,
+      .rate-card .rate-hint,
+      .rate-stat .note,
+      .rate-room-table th,
+      .rate-booking-table th,
+      .rate-room-table .rate-type-row td,
+      .rate-extra-row .link,
+      .rate-rule .link,
+      .rate-toggle-row small,
+      .rate-warning,
+      .rate-empty,
+      .rate-rule small { font-size: 12px; }
+
+      .rate-panel-head h2,
+      .rate-card h2 { font-size: 16px; }
+
+      .rate-card > .input,
+      .rate-room-table td,
+      .rate-booking-table td,
+      .rate-extra-row,
+      .rate-toggle-row,
+      .rate-card h3,
+      .rate-rule,
+      .rate-rule small,
+      .rate-room-table .btn.sm,
+      .rate-booking-table .btn.sm { font-size: 13px; }
+
+      .rate-intro p,
+      .rate-hint,
+      .rate-empty,
+      .rate-toggle-row small,
+      .rate-warning,
+      .rate-rule small { font-size: 12px; }
+
+      .rate-card .rate-wide,
+      .rate-extra-row .link,
+      .rate-rule .link { font-size: 12px; }
+
+      .rate-room-table .pill,
+      .rate-booking-table .pill { font-size: 12px; }
+      .rate-dialog-type strong,
+      .rate-dialog-metrics strong,
+      .rate-scope-option strong { font-size: 13px; }
+      .rate-dialog-type span,
+      .rate-dialog-metrics span,
+      .rate-dialog-metrics small,
+      .rate-dialog-field,
+      .rate-scope-option small,
+      .rate-dialog-note { font-size: 12px; }
+      .rate-dialog-field .input { font-size: 13px; }
+      .rate-dialog-actions .btn { font-size: 12px; }
+
       /* Shared readable type scale for report screens */
       .daily-panel-head h2,
       .daily-side-panel h2,
