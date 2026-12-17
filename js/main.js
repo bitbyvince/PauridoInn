@@ -10,6 +10,7 @@ import { createRooms } from "./views/rooms.js";
 import { createDaily } from "./views/daily_report.js";
 import { createMonthlyReport } from "./views/monthly_report.js";
 import { createDotReports } from "./views/dot_reports.js";
+import { createRatesAndCharges } from "./views/rates_and_charges.js";
 
 const ctx = { ...createStore(), ...createUtils() };
 Object.assign(ctx, createRules(ctx));
@@ -20,7 +21,8 @@ Object.assign(ctx, createRooms(ctx));
 Object.assign(ctx, createDaily(ctx));
 Object.assign(ctx, createMonthlyReport(ctx));
 Object.assign(ctx, createDotReports(ctx));
-ctx.VIEWS = { dashboard: ctx.dashboardView, bookings: ctx.bookingsView, guests: ctx.guestsView, rooms: ctx.roomsView, daily: ctx.dailyView, monthly: ctx.monthlyReportView, dot: ctx.dotReportsView };
+Object.assign(ctx, createRatesAndCharges(ctx));
+ctx.VIEWS = { dashboard: ctx.dashboardView, bookings: ctx.bookingsView, guests: ctx.guestsView, rooms: ctx.roomsView, daily: ctx.dailyView, monthly: ctx.monthlyReportView, dot: ctx.dotReportsView, rates: ctx.ratesView };
 Object.assign(ctx, createRouter(ctx));
 Object.assign(ctx, createDialogs(ctx));
 
@@ -98,12 +100,19 @@ const actions = {
   "guest-create-anyway": () => ctx.allowDuplicateGuest(),
   "guest-use-existing": () => ctx.useExistingGuest(),
   "guest-cancel": () => { ui.guestEditor = null; render(); },
+  "rate-edit": (d) => ctx.editRate(d.room),
+  "rate-apply": () => ctx.applyTypeRate(),
+  "charge-add": () => ctx.editCharge(),
+  "charge-edit": (d) => ctx.editCharge(Number(d.index)),
+  "rate-rule-add": () => ctx.addRateRule(),
+  "rate-rule-remove": (d) => ctx.removeRule(d.index),
+  "rates-print": () => ctx.printPriceList(),
 };
 document.addEventListener("click", (e) => { const t = e.target.closest("[data-action]"); if (!e.target.closest(".daily-export-wrap")) { const menu = $("#dailyExportMenu"), button = $(".daily-export-wrap [data-action='daily-export']"); if (menu) menu.hidden = true; if (button) button.setAttribute("aria-expanded", "false"); } if (!e.target.closest(".monthly-export-wrap")) { const menu = $("#monthlyExportMenu"), button = $(".monthly-export-wrap [data-action='monthly-export-toggle']"); if (menu) menu.hidden = true; if (button) button.setAttribute("aria-expanded", "false"); } if (t && actions[t.dataset.action]) { e.preventDefault(); actions[t.dataset.action](t.dataset); return; } if (e.target === $("#modal")) closeModal(); if (!e.target.closest(".search")) $("#results").hidden = true; if (e.target.closest("#nav a")) document.body.classList.remove("nav-open"); });
 document.addEventListener("input", (e) => { if (e.target.closest("#bf")) refreshBookingForm(); if (e.target.closest("#guestForm")) ctx.refreshGuestForm(); if (e.target.closest("#roomForm")) ctx.refreshRoomForm(); if (e.target.id === "guestSearch") { const q = e.target.value.trim().toLowerCase(); const b = state.bookings.find((x) => x.name.toLowerCase() === q || `bk-${x.id}` === q || String(x.id) === q || (x.phone && String(x.phone).toLowerCase() === q)) || (state.guests || []).find((x) => x.name.toLowerCase() === q || (x.phone && String(x.phone).toLowerCase() === q)); if (b) fillBookingGuest(b); } });
 document.addEventListener("change", (e) => { if (e.target.id === "f_room") { const r = state.rooms.find((x) => x.id === +e.target.value); if (r) $("#bf").elements.rate.value = r.rate; refreshBookingForm(); } if (e.target.closest("#bf")) refreshBookingForm(); if (e.target.closest("#guestForm")) ctx.refreshGuestForm(); if (e.target.closest("#roomForm")) ctx.refreshRoomForm(); if (e.target.id === "bookingSort") { ui.bookingSort = e.target.value; render(); } if (e.target.id === "guestNationality") { ui.guestNationality = e.target.value; render(); } if (e.target.id === "guestSort") { ui.guestSort = e.target.value; render(); } if (e.target.id === "roomTypeFilter") { ui.roomType = e.target.value; ui.roomDirectoryPage = ui.roomCalendarPage = 1; render(); } if (e.target.id === "roomSort") { ui.roomSort = e.target.value; ui.roomDirectoryPage = 1; render(); } });
-document.addEventListener("change", (e) => { if (e.target.id === "monthlyImport") ctx.importMonthly(e.target.files?.[0]); if (e.target.id === "f_room") { const r = state.rooms.find((x) => x.id === +e.target.value); if (r) $("#bf").elements.rate.value = r.rate; refreshBookingForm(); } if (e.target.closest("#bf")) refreshBookingForm(); if (e.target.closest("#guestForm")) ctx.refreshGuestForm(); if (e.target.closest("#roomForm")) ctx.refreshRoomForm(); if (e.target.id === "bookingSort") { ui.bookingSort = e.target.value; render(); } if (e.target.id === "guestNationality") { ui.guestNationality = e.target.value; render(); } if (e.target.id === "guestSort") { ui.guestSort = e.target.value; render(); } if (e.target.id === "roomTypeFilter") { ui.roomType = e.target.value; ui.roomDirectoryPage = ui.roomCalendarPage = 1; render(); } if (e.target.id === "roomSort") { ui.roomSort = e.target.value; ui.roomDirectoryPage = 1; render(); } });
-document.addEventListener("submit", (e) => { if (e.target.id === "bf") { e.preventDefault(); saveBookingForm(); } if (e.target.id === "guestForm") { e.preventDefault(); saveGuest(); } if (e.target.id === "roomForm") { e.preventDefault(); saveRoom(); } });
+document.addEventListener("change", (e) => { if (e.target.id === "monthlyImport") ctx.importMonthly(e.target.files?.[0]); if (e.target.id === "f_room") { const r = state.rooms.find((x) => x.id === +e.target.value); if (r) $("#bf").elements.rate.value = r.rate; refreshBookingForm(); } if (e.target.closest("#bf")) refreshBookingForm(); if (e.target.closest("#guestForm")) ctx.refreshGuestForm(); if (e.target.closest("#roomForm")) ctx.refreshRoomForm(); if (e.target.id === "bookingSort") { ui.bookingSort = e.target.value; render(); } if (e.target.id === "guestNationality") { ui.guestNationality = e.target.value; render(); } if (e.target.id === "guestSort") { ui.guestSort = e.target.value; render(); } if (e.target.id === "roomTypeFilter") { ui.roomType = e.target.value; ui.roomDirectoryPage = ui.roomCalendarPage = 1; render(); } if (e.target.id === "roomSort") { ui.roomSort = e.target.value; ui.roomDirectoryPage = 1; render(); } if (e.target.id === "rateType") { ui.rateType = e.target.value; const rate = state.rooms.find((r) => r.type === ui.rateType)?.rate || 0; $("#newRate").value = rate; $(".rate-wide[data-action='rate-apply']").textContent = `Apply to ${state.rooms.filter((r) => r.type === ui.rateType).length} rooms`; } if (e.target.dataset.rateSetting) { state.rateSettings[e.target.dataset.rateSetting] = e.target.checked; ctx.save(); render(); } });
+document.addEventListener("submit", (e) => { if (e.target.id === "bf") { e.preventDefault(); saveBookingForm(); } if (e.target.id === "guestForm") { e.preventDefault(); saveGuest(); } if (e.target.id === "roomForm") { e.preventDefault(); saveRoom(); } if (e.target.id === "rateEditForm") { e.preventDefault(); ctx.saveRoomRate(e.target); } if (e.target.id === "chargeForm") { e.preventDefault(); ctx.saveCharge(e.target); } if (e.target.id === "rateRuleForm") { e.preventDefault(); ctx.saveRateRule(e.target); } });
 $("#search").addEventListener("input", (e) => { ui.search = e.target.value; ui.roomDirectoryPage = ui.roomCalendarPage = 1; runSearch(); if (["bookings", "guests", "rooms"].includes(ui.page)) render(); });
 $("#search").addEventListener("focus", runSearch);
 $("#today").addEventListener("change", (e) => { if (e.target.value) { ui.today = e.target.value; render(); } });

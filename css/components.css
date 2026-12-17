@@ -1151,6 +1151,87 @@
         margin: 0;
       }
 
+      /* Rates and charges */
+      .rate-intro { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+      .rate-intro p { flex: 1; margin: 0; color: var(--muted); font-size: 13px; }
+      .rate-intro .btn { height: 36px; font-size: 12px; }
+      .rate-intro .i { width: 15px; height: 15px; }
+      .rate-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 14px; }
+      .rate-stat { min-width: 0; padding: 12px; }
+      .rate-stat .value { display: block; margin: 2px 0; font-size: 22px; }
+      .rate-stat .note { display: block; overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+      .rate-main-grid { display: grid; grid-template-columns: minmax(0, 1fr) 238px; gap: 12px; align-items: start; }
+      .rate-table-panel, .rate-card, .rate-bookings-panel { padding: 13px; }
+      .rate-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+      .rate-panel-head h2, .rate-card h2 { margin: 0; font-size: 14px; font-weight: 700; }
+      .rate-panel-head > span { color: var(--muted); font-size: 10px; }
+      .rate-sidebar { display: grid; gap: 12px; }
+      .rate-card { min-width: 0; }
+      .rate-card > .fl { margin-top: 8px; }
+      .rate-card > .input { width: 100%; height: 36px; min-height: 36px; margin-top: 4px; font-size: 12px; }
+      .rate-card .rate-hint { display: block; margin: 7px 0; color: var(--muted); font-size: 10px; }
+      .rate-wide { display: flex; width: 100%; min-height: 34px; height: 34px; margin-top: 7px; font-size: 11px; }
+      .rate-wide .i { width: 14px; height: 14px; }
+      .rate-room-table { min-width: 480px; }
+      .rate-room-table th, .rate-booking-table th { padding: 7px 8px; font-size: 10px; }
+      .rate-room-table td, .rate-booking-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 11px; white-space: nowrap; }
+      .rate-room-table .rate-type-row td { padding: 8px; border: 0; background: #fff; color: var(--muted); font-size: 10px; }
+      .rate-room-table .btn.sm, .rate-booking-table .btn.sm { height: 26px; padding: 0 10px; font-size: 10px; }
+      .rate-bookings-panel { margin-top: 14px; }
+      .rate-booking-table { min-width: 850px; }
+      .rate-total td { background: var(--table-head); border-bottom: 0; font-weight: 700; }
+      .rate-extra-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; min-height: 27px; color: var(--muted); font-size: 11px; }
+      .rate-extra-row strong { color: var(--faint); font-weight: 600; }
+      .rate-extra-row .link, .rate-rule .link { font-size: 10px; }
+      .rate-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; color: var(--ink-2); font-size: 11px; }
+      .rate-toggle-row span { display: grid; gap: 2px; }
+      .rate-toggle-row small { color: var(--muted); font-size: 9px; }
+      .rate-toggle-row input { width: 16px; height: 16px; accent-color: var(--primary); }
+      .rate-warning { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; padding: 8px; border-radius: 7px; background: var(--amber-bg); color: var(--amber); font-size: 10px; line-height: 1.4; }
+      .rate-warning .i { width: 14px; height: 14px; flex: none; }
+      .rate-card h3 { margin: 10px 0 5px; font-size: 11px; font-weight: 600; }
+      .rate-empty { margin: 6px 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
+      .rate-rule-divider { margin: 9px 0; border-top: 1px solid var(--border); }
+      .rate-rule { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 10px; }
+      .rate-rule span, .rate-rule small { display: block; }
+      .rate-rule small { margin-top: 2px; color: var(--muted); font-size: 9px; }
+      .rate-modal-copy { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+      #rateEditForm, #chargeForm, #rateRuleForm { display: grid; gap: 8px; }
+      #rateEditForm .input, #chargeForm .input, #rateRuleForm .input { width: 100%; }
+      .rate-dialog-head { justify-content: flex-start; }
+      .rate-dialog-head .icon-btn { margin-left: auto; flex: none; }
+      .rate-dialog-type { display: grid; gap: 3px; margin: -2px 0 12px; }
+      .rate-dialog-type strong { color: var(--ink-2); font-size: 13px; }
+      .rate-dialog-type span { color: var(--muted); font-size: 11px; }
+      .rate-dialog-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; padding: 10px 11px; border-radius: var(--r-md); background: var(--table-head); }
+      .rate-dialog-metrics > div, .rate-dialog-metrics span, .rate-dialog-metrics strong, .rate-dialog-metrics small { display: block; min-width: 0; }
+      .rate-dialog-metrics span, .rate-dialog-metrics small { color: var(--muted); font-size: 10px; }
+      .rate-dialog-metrics strong { margin: 2px 0; color: var(--ink); font-size: 12px; }
+      .rate-dialog-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .rate-dialog-field { display: grid; gap: 5px; color: var(--ink-2); font-size: 11px; }
+      .rate-dialog-field .input { height: 36px; min-height: 36px; font-size: 12px; }
+      .rate-apply-scope { display: grid; gap: 7px; padding: 0; margin: 2px 0 0; border: 0; }
+      .rate-apply-scope legend { padding: 0; margin-bottom: 5px; color: var(--ink-2); font-size: 12px; font-weight: 700; }
+      .rate-scope-option { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 7px 10px; border: 1px solid var(--border-input); border-radius: var(--r-sm); cursor: pointer; }
+      .rate-scope-option:has(input:checked) { border-color: var(--primary); background: var(--primary-50); }
+      .rate-scope-option input { width: 14px; height: 14px; margin: 0; accent-color: var(--primary); }
+      .rate-scope-option span, .rate-scope-option strong, .rate-scope-option small { display: block; }
+      .rate-scope-option strong { color: var(--ink); font-size: 11px; font-weight: 600; }
+      .rate-scope-option small { margin-top: 1px; color: var(--muted); font-size: 10px; }
+      .rate-dialog-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 4px; padding: 9px 10px; border-radius: var(--r-sm); background: var(--primary-50); color: var(--ink-2); font-size: 11px; line-height: 1.4; }
+      .rate-dialog-note .i { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+      .rate-dialog-actions { display: flex; justify-content: space-between; gap: 9px; margin-top: 2px; }
+      .rate-dialog-actions .btn { min-width: 82px; height: 36px; font-size: 11px; }
+      @media (max-width: 520px) {
+        .rate-dialog-metrics { gap: 6px; padding: 8px; }
+        .rate-dialog-fields { grid-template-columns: 1fr; }
+      }
+      @media print {
+        body:has(.rate-stats) .sidebar, body:has(.rate-stats) .header { display: none !important; }
+        body:has(.rate-stats) .content { padding: 0; }
+        body:has(.rate-stats) .rate-intro > .btn, body:has(.rate-stats) .rate-room-table .btn, body:has(.rate-stats) .rate-booking-table .btn { display: none !important; }
+      }
+
       /* Shared readable type scale for report screens */
       .daily-panel-head h2,
       .daily-side-panel h2,

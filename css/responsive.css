@@ -4,6 +4,14 @@
           grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
         }
       }
+
+      @media (max-width: 760px) {
+        .rate-intro { align-items: stretch; flex-wrap: wrap; }
+        .rate-intro p { flex-basis: 100%; }
+        .rate-intro .btn { flex: 1; }
+        .rate-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .rate-main-grid { grid-template-columns: 1fr; }
+      }
       @media (max-width: 1100px) {
         .grid-2 {
           grid-template-columns: 1fr;
