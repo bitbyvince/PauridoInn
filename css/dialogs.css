@@ -21,6 +21,77 @@
         box-shadow: 0 0 0 1px rgba(0, 200, 179, .16), var(--shadow-dialog);
       }
       dialog.daily-save-modal { width: 500px; padding: 18px; border-radius: var(--r-lg); }
+      dialog.settings-reset-modal { width: 414px; padding: 18px; border-radius: var(--r-lg); }
+      dialog.settings-import-modal { width: 438px; padding: 18px; border-radius: var(--r-lg); }
+      .settings-import-dialog { display: grid; gap: 10px; }
+      .settings-import-dialog .dlg-head { justify-content: flex-start; gap: 8px; margin: 0; }
+      .settings-import-dialog .dlg-head h2 { margin: 0; font-size: 16px; }
+      .settings-import-dialog .dlg-head .icon-btn { width: 28px; height: 28px; margin-left: auto; flex: none; }
+      .import-step-badge { padding: 4px 8px; border-radius: 999px; background: var(--blue-bg); color: var(--blue); font-size: 9px; white-space: nowrap; }
+      .import-intro { display: grid; gap: 2px; }
+      .import-intro strong { color: var(--ink); font-size: 11px; }
+      .import-intro span { color: var(--muted); font-size: 9px; }
+      .import-steps { display: flex; align-items: center; gap: 8px; }
+      .import-step { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 9px; white-space: nowrap; }
+      .import-step b { display: grid; width: 17px; height: 17px; place-items: center; border: 1px solid var(--border-input); border-radius: 50%; color: var(--muted); font-size: 9px; font-weight: 500; }
+      .import-step b .i { width: 11px; height: 11px; }
+      .import-step.active { color: var(--ink-2); }
+      .import-step.active b, .import-step.done b { border-color: var(--primary); background: var(--primary); color: #fff; }
+      .import-step-line { height: 1px; flex: 1; background: var(--border); }
+      .import-step-line.done { background: var(--primary); }
+      .import-dropzone { display: grid; width: 100%; min-height: 74px; place-content: center; justify-items: center; gap: 3px; padding: 9px; border: 1px dashed #b7c9e0; border-radius: 9px; background: var(--bg); cursor: pointer; }
+      .import-dropzone:hover, .import-dropzone:focus-visible { border-color: var(--primary); background: var(--primary-50); outline: 0; }
+      .import-dropzone strong { color: var(--ink); font-size: 10px; }
+      .import-dropzone > span:not(.btn) { color: var(--muted); font-size: 9px; }
+      .import-dropzone .btn { height: 25px; min-height: 25px; margin-top: 1px; padding: 0 11px; font-size: 9px; font-weight: 500; }
+      .import-categories { display: grid; gap: 5px; }
+      .import-categories > strong { margin-bottom: 1px; color: var(--ink); font-size: 10px; }
+      .import-categories label { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 10px; cursor: pointer; }
+      .import-categories input { width: 13px; height: 13px; margin: 0; accent-color: var(--primary); }
+      .import-template-link { justify-self: start; padding: 0; border: 0; background: transparent; color: var(--primary); font-size: 9px; text-align: left; }
+      .import-template-link:hover { text-decoration: underline; }
+      .import-file-tag { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 7px; background: var(--table-head); color: var(--ink-2); font-size: 10px; }
+      .import-file-tag .i { width: 13px; height: 13px; color: var(--primary); }
+      .import-mapping-list { display: grid; max-height: 330px; gap: 10px; overflow: auto; padding-right: 3px; }
+      .import-mapping-list section { display: grid; gap: 6px; }
+      .import-mapping-list h3 { margin: 0; color: var(--ink); font-size: 11px; }
+      .import-map-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(145px, 1fr); align-items: center; gap: 8px; color: var(--ink-2); font-size: 9px; }
+      .import-map-row b { margin-left: 2px; color: var(--red); }
+      .import-map-row .input { height: 29px; min-height: 29px; padding: 0 7px; font-size: 10px; }
+      .import-review-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .import-review-stats > div { padding: 7px 8px; border-radius: 7px; background: var(--table-head); }
+      .import-review-stats span, .import-review-stats strong { display: block; }
+      .import-review-stats span { color: var(--muted); font-size: 9px; }
+      .import-review-stats strong { margin-top: 2px; color: var(--ink); font-size: 13px; }
+      .import-review-list { max-height: 150px; overflow: auto; }
+      .import-review-list p { margin: 0; padding: 5px 0; border-bottom: 1px solid var(--border); color: var(--text-2); font-size: 9px; line-height: 1.35; }
+      .import-review-list p:last-child { border-bottom: 0; }
+      .import-review-list p.ok { color: var(--green); }
+      .import-error { margin: 0; color: var(--red); font-size: 10px; }
+      .import-dialog-actions { display: flex; align-items: center; gap: 7px; margin-top: 1px; }
+      .import-dialog-actions > span { flex: 1; }
+      .import-dialog-actions .btn { height: 31px; padding: 0 11px; font-size: 10px; }
+      .import-dialog-actions .btn:disabled { border-color: #b9c4d1; background: #b9c4d1; color: #fff; opacity: 1; cursor: not-allowed; }
+      .settings-reset-dialog { display: grid; gap: 10px; }
+      .settings-reset-dialog .dlg-head { justify-content: flex-start; gap: 8px; margin: 0; }
+      .settings-reset-dialog .dlg-head h2 { font-size: 16px; white-space: nowrap; }
+      .settings-reset-dialog .dlg-head .icon-btn { width: 28px; height: 28px; margin-left: auto; flex: none; }
+      .settings-irreversible { padding: 4px 8px; border-radius: 999px; background: var(--red-bg); color: var(--red); font-size: 9px; font-weight: 600; white-space: nowrap; }
+      .settings-reset-intro { display: grid; gap: 2px; }
+      .settings-reset-intro strong, .settings-reset-summary h3 { margin: 0; color: var(--ink); font-size: 11px; font-weight: 700; }
+      .settings-reset-intro span { color: var(--muted); font-size: 9px; }
+      .settings-reset-summary h3 { margin-bottom: 5px; }
+      .settings-reset-summary ul { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
+      .settings-reset-summary li { display: flex; align-items: flex-start; gap: 7px; color: var(--ink-2); font-size: 10px; line-height: 1.35; }
+      .settings-reset-summary li .i { width: 13px; height: 13px; flex: none; color: var(--primary); }
+      .settings-reset-summary li.remove .i { color: var(--red); }
+      .settings-reset-warning { display: flex; align-items: center; gap: 7px; padding: 8px 9px; margin: 0; border-radius: 8px; background: var(--red-bg); color: var(--red); font-size: 10px; line-height: 1.35; }
+      .settings-reset-warning .i { width: 14px; height: 14px; flex: none; }
+      .settings-reset-confirm { display: flex; align-items: center; gap: 7px; color: var(--ink-2); font-size: 10px; cursor: pointer; }
+      .settings-reset-confirm input { width: 13px; height: 13px; margin: 0; accent-color: var(--primary); }
+      .settings-reset-actions { display: flex; justify-content: space-between; gap: 9px; }
+      .settings-reset-actions .btn { height: 32px; padding: 0 11px; font-size: 10px; }
+      .settings-reset-actions .btn.danger:disabled { border-color: #efb7c0; background: #efb7c0; color: #fff; cursor: not-allowed; opacity: 1; }
       .daily-save-dialog { display: grid; gap: 12px; }
       .daily-save-heading { display: flex; align-items: center; gap: 8px; }
       .daily-save-heading h2 { margin: 0; font-size: 17px; font-weight: 700; }
@@ -51,6 +122,13 @@
       .daily-save-actions .btn { height: 36px; padding: 0 12px; font-size: 11px; white-space: nowrap; }
       @media (max-width: 520px) {
         dialog.daily-save-modal { padding: 16px; }
+        dialog.settings-reset-modal { padding: 16px; }
+        dialog.settings-import-modal { padding: 15px; }
+        .import-steps { gap: 5px; }
+        .import-step { gap: 3px; font-size: 8px; }
+        .import-map-row { grid-template-columns: 1fr; gap: 4px; }
+        .settings-reset-dialog .dlg-head h2 { font-size: 15px; white-space: normal; }
+        .settings-irreversible { padding: 4px 6px; font-size: 8px; }
         .daily-save-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .daily-save-actions > span { display: none; }
         .daily-save-actions .btn { width: 100%; }

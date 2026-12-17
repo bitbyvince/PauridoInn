@@ -34,7 +34,7 @@ export function createRouter(ctx) {
         items.map(([k, label]) => [k, { label, group: g }]),
       ),
     );
-    const BUILT = new Set(["dashboard", "bookings", "guests", "rooms", "daily", "monthly", "dot", "rates"]);
+    const BUILT = new Set(["dashboard", "bookings", "guests", "rooms", "daily", "monthly", "dot", "rates", "settings"]);
 
     function renderNav() {
       $("#nav").innerHTML = NAV.map(

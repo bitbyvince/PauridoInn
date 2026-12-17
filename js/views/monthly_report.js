@@ -53,6 +53,7 @@ export function createMonthlyReport(ctx) {
   function closeState(month = ui.month) {
     return state.monthCloses[month] || { reviewed: false, locked: false, carryoverGuests: null };
   }
+  function requiresDailyRecords() { return state.reportSettings?.requireDailySave !== false; }
   function savedCount(month = ui.month) {
     const dates = new Set(state.dailyRecords.map((record) => record.date));
     return monthDays(month).filter((date) => dates.has(date)).length;
@@ -61,13 +62,14 @@ export function createMonthlyReport(ctx) {
     const limit = asOfDate(month);
     return monthDays(month).find((date) => dateCompare(date, limit) <= 0 && !state.dailyRecords.some((record) => record.date === date));
   }
-  function isReadyToReview(month = ui.month) { return !firstMissingElapsed(month); }
+  function isReadyToReview(month = ui.month) { return !requiresDailyRecords() || !firstMissingElapsed(month); }
   function overdueCheckouts(month = ui.month) {
     const limit = asOfDate(month);
     return state.bookings.filter((booking) => booking.status === "Checked-in" && (booking.actualIn || booking.start) <= limit && booking.end <= limit);
   }
   function isReadyToLock(month = ui.month) {
-    return !closeState(month).locked && monthDays(month).every((date) => state.dailyRecords.some((record) => record.date === date)) && asOfDate(month) === monthDays(month).at(-1) && overdueCheckouts(month).length === 0;
+    const daysSaved = !requiresDailyRecords() || monthDays(month).every((date) => state.dailyRecords.some((record) => record.date === date));
+    return !closeState(month).locked && daysSaved && asOfDate(month) === monthDays(month).at(-1) && overdueCheckouts(month).length === 0;
   }
   function setMonth(month) {
     ui.month = month;
@@ -85,7 +87,9 @@ export function createMonthlyReport(ctx) {
     const dayCount = allRows.length;
     const maintenance = state.rooms.filter((room) => room.maintenance).length;
     const roomsInService = Math.max(0, state.rooms.length - maintenance);
-    const allRoomNights = state.rooms.length * dayCount;
+    const countMaintenance = state.reportSettings?.excludeMaintenance !== false;
+    const occupancyRoomCount = countMaintenance ? roomsInService : state.rooms.length;
+    const allRoomNights = occupancyRoomCount * dayCount;
     const serviceRoomNights = roomsInService * dayCount;
     const occupancy = allRoomNights ? 100 * total.occupiedRooms / allRoomNights : 0;
     const occupancyInService = serviceRoomNights ? 100 * total.occupiedRooms / serviceRoomNights : 0;
@@ -110,7 +114,7 @@ export function createMonthlyReport(ctx) {
     const closeLocked = monthEnd.locked;
 
     const dayTable = allRows.map((row) => {
-      const pct = state.rooms.length ? (100 * row.occupiedRooms / state.rooms.length).toFixed(1).replace(/\.0$/, "") : "0";
+      const pct = occupancyRoomCount ? (100 * row.occupiedRooms / occupancyRoomCount).toFixed(1).replace(/\.0$/, "") : "0";
       return `<tr class="${row.date === ui.today ? "monthly-today-row" : ""}"><td><button class="monthly-date-link" data-action="monthly-day" data-date="${row.date}">${dateTitle(row.date)}</button></td><td>${row.arrivals}</td><td>${row.departures}</td><td>${row.guestNights}</td><td>${row.occupiedRooms}</td><td>${pct}%</td><td>${money(row.revenue)}</td><td>${pill(row.status)}</td></tr>`;
     }).join("");
     const totalRow = `<tr class="monthly-total-row"><td>Total</td><td>${total.arrivals}</td><td>${total.departures}</td><td>${total.guestNights}</td><td>${total.occupiedRooms}</td><td>${occupancy.toFixed(2)}%</td><td>${money(total.revenue)}</td><td></td></tr>`;
@@ -118,7 +122,7 @@ export function createMonthlyReport(ctx) {
       ["Arrivals", total.arrivals, `${arrivalBookings.length} booking${arrivalBookings.length === 1 ? "" : "s"}`],
       ["Guest nights", total.guestNights, "Recorded to date"],
       ["Occupied room nights", total.occupiedRooms, `of ${allRoomNights} available`],
-      ["Occupancy", `${occupancy.toFixed(2)}%`, `Counts all ${state.rooms.length} rooms`],
+      ["Occupancy", `${occupancy.toFixed(2)}%`, countMaintenance ? `Counts ${roomsInService} rooms in service` : `Counts all ${state.rooms.length} rooms`],
       ["Occupancy excl. maintenance", `${occupancyInService.toFixed(2)}%`, `${roomsInService} rooms in service`],
     ].map(([label, value, note]) => `<article class="monthly-stat card"><span>${label}</span><strong>${value}</strong><small>${note}</small></article>`).join("");
 
@@ -166,8 +170,10 @@ export function createMonthlyReport(ctx) {
     const saved = savedCount();
     const dayCount = allRows.length;
     const roomCount = state.rooms.length;
-    const occupancy = roomCount && dayCount ? 100 * total.occupiedRooms / (roomCount * dayCount) : 0;
     const serviceRooms = Math.max(0, roomCount - state.rooms.filter((room) => room.maintenance).length);
+    const countMaintenance = state.reportSettings?.excludeMaintenance !== false;
+    const occupancyRoomCount = countMaintenance ? serviceRooms : roomCount;
+    const occupancy = occupancyRoomCount && dayCount ? 100 * total.occupiedRooms / (occupancyRoomCount * dayCount) : 0;
     const serviceRoomNights = serviceRooms * dayCount;
     const occupancyInService = serviceRoomNights ? 100 * total.occupiedRooms / serviceRoomNights : 0;
     const monthEnd = closeState();
@@ -176,17 +182,17 @@ export function createMonthlyReport(ctx) {
     const last = monthDays().at(-1);
     const carryover = monthEnd.locked ? monthEnd.carryoverGuests || 0 : state.bookings.filter((booking) => booking.status !== "Cancelled" && (booking.actualIn || booking.start) <= last && (booking.actualOut || booking.end) > last).reduce((n, booking) => n + guests(booking), 0);
     const dayRows = allRows.map((row) => {
-      const percent = roomCount ? (100 * row.occupiedRooms / roomCount).toFixed(1).replace(/\.0$/, "") : "0";
+      const percent = occupancyRoomCount ? (100 * row.occupiedRooms / occupancyRoomCount).toFixed(1).replace(/\.0$/, "") : "0";
       return `<tr class="${row.date === ui.today ? "monthly-print-today" : ""}"><td>${dateTitle(row.date)}</td><td>${row.arrivals}</td><td>${row.departures}</td><td>${row.guestNights}</td><td>${row.occupiedRooms}</td><td>${percent}%</td><td>${money(row.revenue)}</td></tr>`;
     }).join("");
-    const summary = [["Arrivals", total.arrivals], ["Guest nights", total.guestNights], ["Occupied room nights", total.occupiedRooms], ["Occupancy", `${occupancy.toFixed(2)}%`], ["Room revenue", money(total.roomRevenue)]];
+    const summary = [["Arrivals", total.arrivals], ["Guest nights", total.guestNights], ["Occupied room nights", total.occupiedRooms], [countMaintenance ? "Occupancy (in service)" : "Occupancy", `${occupancy.toFixed(2)}%`], ["Room revenue", money(total.roomRevenue)]];
     const revenue = [["Room revenue", money(total.roomRevenue)], ["Other revenue", money(total.otherCharges)], ["Total revenue", money(total.revenue)], ["Average daily rate", money(total.occupiedRooms ? total.revenue / total.occupiedRooms : 0)], ["Revenue per available room", money(serviceRoomNights ? total.revenue / serviceRoomNights : 0)], ["Occupancy excl. maintenance", `${occupancyInService.toFixed(2)}%`]];
     const carryStatus = [[`Carried in from ${ctx.MONTH_FULL[+previous.slice(5) - 1]}`, `${carriedIn} guests`], [`Carrying over to ${ctx.MONTH_FULL[+ui.month.slice(5) % 12]}`, `${carryover} guests`], ["Daily records saved", `${saved} of ${dayCount}`], ["Month status", monthEnd.locked ? "Locked" : monthEnd.reviewed ? "Reviewed - open" : "Open - provisional"], ["Locked by / on", monthEnd.lockedAt ? new Date(monthEnd.lockedAt).toLocaleDateString() : "—"]];
     const detailList = (rows) => `<dl>${rows.map(([label, value], index) => `<div class="${index === 2 ? "monthly-print-total" : ""}"><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
     const totalRow = `<tr class="monthly-print-total"><td>Total</td><td>${total.arrivals}</td><td>${total.departures}</td><td>${total.guestNights}</td><td>${total.occupiedRooms}</td><td>${occupancy.toFixed(2)}%</td><td>${money(total.revenue)}</td></tr>`;
     const arrivalBookings = state.bookings.filter((booking) => booking.actualIn && booking.actualIn.slice(0, 7) === ui.month && booking.actualIn <= limit && booking.status !== "Cancelled");
     return `<div class="monthly-print-view"><div class="monthly-preview-toolbar"><a href="#" data-action="monthly-preview-back">${icon("arrow-left", "sm")}Back to monthly records</a><strong>Monthly report · Print preview</strong><div><button class="btn" data-action="monthly-download-pdf">Download PDF</button><button class="btn" data-action="monthly-export-excel">Export Excel</button><button class="btn primary" data-action="monthly-print-page">Print</button></div></div>
-      <article class="monthly-paper"><header class="monthly-paper-header"><div><h1>${esc(state.name)}</h1><p>Address and contact person · DOT accreditation no. and category</p></div><div><strong>Monthly Report</strong><span>${monthName()}</span><span class="monthly-paper-state ${monthEnd.locked ? "closed" : ""}">${monthEnd.locked ? "Locked" : "Open"}</span></div></header>
+      <article class="monthly-paper"><header class="monthly-paper-header"><div><h1>${esc(state.name)}</h1><p>${esc([state.dotSettings?.address, state.dotSettings?.contactPerson, state.dotSettings?.accreditationNo && `DOT no. ${state.dotSettings.accreditationNo}`, state.dotSettings?.category].filter(Boolean).join(" · ") || "Establishment contact and DOT details not set")}</p></div><div><strong>Monthly Report</strong><span>${monthName()}</span><span class="monthly-paper-state ${monthEnd.locked ? "closed" : ""}">${monthEnd.locked ? "Locked" : "Open"}</span></div></header>
         <div class="monthly-paper-metrics">${summary.map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join("")}</div>
         <section class="monthly-paper-section"><div class="monthly-paper-section-head"><h2>Day-by-day record</h2><span>${monthName()} · ${dayCount} days</span></div><table><thead><tr><th>Date</th><th>Arrivals</th><th>Departures</th><th>Guest nights</th><th>Occupied rooms</th><th>Occupancy</th><th>Revenue</th></tr></thead><tbody>${dayRows}${totalRow}</tbody></table></section>
         <div class="monthly-paper-bottom"><section><h2>Revenue and performance</h2>${detailList(revenue)}</section><section><h2>Carryover and status</h2>${detailList(carryStatus)}</section></div>
@@ -242,7 +248,7 @@ export function createMonthlyReport(ctx) {
     const close = closeState(month);
     const canLock = isReadyToLock(month);
     const checks = [
-      { passed: saved === dayCount, text: saved === dayCount ? `All ${dayCount} daily records are saved.` : `${dayCount - saved} days are not saved yet ${unsavedRange}. Save each day first.` },
+      { passed: !requiresDailyRecords() || saved === dayCount, text: saved === dayCount ? `All ${dayCount} daily records are saved.` : requiresDailyRecords() ? `${dayCount - saved} days are not saved yet ${unsavedRange}. Save each day first.` : `${saved} of ${dayCount} daily records are saved. Saving every day is optional.` },
       { passed: true, text: maintenanceCount ? `Occupancy excludes ${maintenanceCount === 1 ? "Room" : `${maintenanceCount} rooms`} under maintenance.` : "Occupancy includes all rooms; none are under maintenance." },
       { passed: overdue.length === 0, text: overdue.length ? `${overdue.length} overdue check-out${overdue.length === 1 ? "" : "s"} need to be recorded.` : "No overdue check-outs." },
       { passed: true, text: carryover ? `${carryover} guest${carryover === 1 ? "" : "s"} will carry over to ${ctx.MONTH_FULL[+month.slice(5) % 12]}.` : `No guests in the house to carry over to ${ctx.MONTH_FULL[+month.slice(5) % 12]}.` },
@@ -255,7 +261,7 @@ export function createMonthlyReport(ctx) {
       <div class="monthly-close-check-head"><strong>Before you close</strong><span>${passedCount} of ${checks.length} passed</span></div>
       <ul class="monthly-close-checks">${checks.map((check) => `<li class="${check.passed ? "passed" : "failed"}">${icon(check.passed ? "check" : "close", "sm")}<span>${check.text}</span></li>`).join("")}</ul>
       <p class="monthly-close-footnote">${close.locked ? `Locked on ${close.lockedAt ? new Date(close.lockedAt).toLocaleDateString() : "recorded date"}.` : `This month can be closed after ${monthName()} ends, once every daily record is saved and the checks above pass.`}</p>
-      <div class="dlg-actions"><button class="btn" data-action="close">Cancel</button><div class="right">${saved < dayCount && !close.locked ? `<button class="btn" data-action="monthly-save-days">Review unsaved days</button>` : ""}<button class="btn primary" data-action="monthly-lock-confirm" ${!canLock || close.locked ? "disabled" : ""}>${close.locked ? "Month locked" : `Lock ${ctx.MONTH_FULL[+month.slice(5, 7) - 1]}`}</button></div></div></div>`);
+      <div class="dlg-actions"><button class="btn" data-action="close">Cancel</button><div class="right">${saved < dayCount && requiresDailyRecords() && !close.locked ? `<button class="btn" data-action="monthly-save-days">Review unsaved days</button>` : ""}<button class="btn primary" data-action="monthly-lock-confirm" ${!canLock || close.locked ? "disabled" : ""}>${close.locked ? "Month locked" : `Lock ${ctx.MONTH_FULL[+month.slice(5, 7) - 1]}`}</button></div></div></div>`);
     ctx.$("#modal").classList.add("monthly-close-modal");
   }
   function goToNextDraft() {

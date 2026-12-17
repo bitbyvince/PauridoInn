@@ -7,6 +7,8 @@ export function createDialogs(ctx) {
       modal.classList.remove("guest-profile-dialog");
       modal.classList.remove("daily-save-modal");
       modal.classList.remove("monthly-close-modal");
+      modal.classList.remove("settings-reset-modal");
+      modal.classList.remove("settings-import-modal");
       modal.innerHTML = html;
       if (!modal.open) modal.showModal();
     }
@@ -16,6 +18,8 @@ export function createDialogs(ctx) {
       modal.classList.remove("guest-profile-dialog");
       modal.classList.remove("daily-save-modal");
       modal.classList.remove("monthly-close-modal");
+      modal.classList.remove("settings-reset-modal");
+      modal.classList.remove("settings-import-modal");
     }
     function toast(msg) {
       const t = $("#toast");
@@ -322,7 +326,7 @@ ${
         </div></section>
         <section class="panel booking-form-card"><h2>Rate and payment</h2><div class="fields">
           ${field("Nightly rate", "rate", "number", 'min="0" step="1" required')}${field("Deposit (optional)", "deposit", "number", 'min="0" step="1"')}
-          <div><label class="fl" for="f_source">Booking source</label><select class="input" id="f_source" name="source">${options(["Phone", "Walk-in", "Website", "Online travel agency", "Email", "Other"], b.source || "Phone")}</select></div>
+          <div><label class="fl" for="f_source">Booking source</label><select class="input" id="f_source" name="source">${options(state.settingsLists?.bookingSources || ["Phone", "Walk-in", "Website", "Online travel agency", "Email", "Other"], b.source || "Phone")}</select></div>
           ${field("Reference (optional)", "reference", "text", 'placeholder="Optional"')}
           <div class="full"><label class="fl" for="f_notes">Special requests</label><textarea class="input" id="f_notes" name="notes" placeholder="Anything the front desk should know?">${esc(b.notes || "")}</textarea></div>
         </div><p class="help">Rate is filled from the room type and can be changed.</p></section>
@@ -648,7 +652,7 @@ ${
           </div></section>
           <section class="panel booking-form-card guest-form-card"><h2>Contact and identification</h2><p class="section-help">ID is verified again at check-in.</p><div class="fields">
             ${field("Contact number", "phone", "tel", 'autocomplete="tel" placeholder="Optional"')}${field("Email", "email", "email", 'autocomplete="email" placeholder="Optional"')}
-            <div><label class="fl" for="g_idType">ID type</label><select class="input" id="g_idType" name="idType">${options(["Passport", "Driver's license", "National ID", "Other"], d.idType, "Select ID type")}</select></div>
+            <div><label class="fl" for="g_idType">ID type</label><select class="input" id="g_idType" name="idType">${options(state.settingsLists?.idTypes || ["Passport", "Driver's license", "National ID", "Other"], d.idType, "Select ID type")}</select></div>
             ${field("ID number", "idNumber", "text", 'placeholder="Optional"')}
           </div></section>
           <section class="panel booking-form-card guest-form-card"><h2>Notes</h2><p class="section-help">Visible to the front desk on every booking.</p><label class="fl" for="g_notes">Guest notes</label><textarea class="input" id="g_notes" name="notes" placeholder="Preferences or anything the front desk should remember about this guest.">${esc(d.notes || "")}</textarea></section>

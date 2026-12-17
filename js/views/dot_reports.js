@@ -192,6 +192,7 @@ export function createDotReports(ctx) {
   }
   function saveSettings() {
     state.dotSettings = {
+      ...(state.dotSettings || {}),
       accreditationNo: ctx.$("#dotAccreditation").value.trim(),
       category: ctx.$("#dotCategory").value.trim(),
       contactPerson: ctx.$("#dotContact").value.trim(),
