@@ -520,3 +520,27 @@
         color: var(--ink);
         margin: 0 0 6px;
       }
+
+      /* Keep Settings dialog copy aligned with the report typography scale */
+      .settings-reset-intro strong,
+      .settings-reset-summary h3,
+      .import-intro strong,
+      .import-categories > strong,
+      .import-mapping-list h3 { font-size: 13px; }
+      .settings-reset-intro span,
+      .settings-reset-summary li,
+      .settings-reset-warning,
+      .settings-reset-confirm,
+      .settings-reset-actions .btn,
+      .import-step,
+      .import-dropzone strong,
+      .import-dropzone > span:not(.btn),
+      .import-dropzone .btn,
+      .import-categories label,
+      .import-template-link,
+      .import-file-tag,
+      .import-map-row,
+      .import-review-list p,
+      .import-error,
+      .import-dialog-actions .btn { font-size: 12px; }
+      .import-step b { font-size: 12px; }

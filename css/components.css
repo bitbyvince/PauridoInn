@@ -1233,11 +1233,7 @@
       }
 
       /* Settings */
-      .settings-layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; align-items: start; }
-      .settings-nav { position: sticky; top: 12px; display: grid; gap: 3px; padding: 5px; border: 1px solid var(--border); border-radius: var(--r-md); background: #fff; }
-      .settings-nav a { display: flex; min-height: 34px; align-items: center; padding: 0 9px; border-radius: 7px; color: var(--ink-2); font-size: 12px; text-decoration: none; }
-      .settings-nav a:hover { background: var(--table-head); }
-      .settings-nav a.active { background: var(--blue-bg); color: var(--primary); font-weight: 600; }
+      .settings-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
       .settings-content { display: grid; gap: 12px; min-width: 0; }
       .settings-card { padding: 14px; scroll-margin-top: 12px; }
       .settings-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -1378,6 +1374,32 @@
       .rate-dialog-note { font-size: 12px; }
       .rate-dialog-field .input { font-size: 13px; }
       .rate-dialog-actions .btn { font-size: 12px; }
+
+      /* Match Settings typography to the report screens */
+      .settings-field,
+      .settings-table-head,
+      .settings-info-banner { font-size: 12px; }
+
+      .settings-card-head h2 { font-size: 16px; }
+
+      .settings-field .input,
+      .settings-toggle-row strong,
+      .settings-list-row > strong,
+      .settings-country-row strong,
+      .settings-user-row,
+      .settings-action-row strong { font-size: 13px; }
+
+      .settings-card-head > span,
+      .settings-field small,
+      .settings-toggle-row small,
+      .setting-chip > button,
+      .settings-country-row small,
+      .settings-country-row .btn,
+      .settings-signed-in,
+      .settings-action-row small,
+      .settings-action-row .btn,
+      .settings-form-actions .btn { font-size: 12px; }
+      .setting-add-chip { font-size: 12px !important; }
 
       /* Shared readable type scale for report screens */
       .daily-panel-head h2,

@@ -11,9 +11,6 @@
         .rate-intro .btn { flex: 1; }
         .rate-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .rate-main-grid { grid-template-columns: 1fr; }
-        .settings-layout { grid-template-columns: 1fr; }
-        .settings-nav { position: static; display: flex; overflow-x: auto; }
-        .settings-nav a { flex: none; }
         .settings-fields { grid-template-columns: 1fr; }
         .settings-span-2, .settings-form-actions { grid-column: auto; }
         .settings-country-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }

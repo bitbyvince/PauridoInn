@@ -20,8 +20,7 @@ export function createSettings(ctx) {
     const totalRooms = state.rooms.length;
     const serviceRooms = state.rooms.filter((room) => !room.maintenance).length;
     const chips = (items, type) => `${items.map((item, index) => `<span class="setting-chip"><button data-action="settings-list-edit" data-list="${type}" data-index="${index}" title="Edit ${esc(item)}">${esc(item)}</button><button class="setting-chip-remove" data-action="settings-list-remove" data-list="${type}" data-index="${index}" aria-label="Remove ${esc(item)}">×</button></span>`).join("")}<button class="btn sm setting-add-chip" data-action="settings-list-add" data-list="${type}">${icon("plus", "sm")}Add</button>`;
-    return `<div class="settings-layout"><nav class="settings-nav" aria-label="Settings sections">${[["establishment", "Establishment"], ["reports-records", "Reports and records"], ["lists", "Lists"], ["users-access", "Users and access"], ["data-backups", "Data and backups"]].map(([id, label], index) => `<a class="${index === 0 ? "active" : ""}" href="#${id}" data-settings-nav="${id}">${label}</a>`).join("")}</nav>
-      <div class="settings-content">
+    return `<div class="settings-layout"><div class="settings-content">
         <section class="panel settings-card" id="establishment"><div class="settings-card-head"><h2>Establishment settings</h2><span>Shown on printed reports</span></div>
           <form id="establishmentSettingsForm" class="settings-fields"><label class="settings-field"><span>Establishment name</span><input class="input" name="name" value="${esc(state.name)}" required></label><label class="settings-field"><span>Contact person</span><input class="input" name="contactPerson" value="${esc(details.contactPerson || "")}" placeholder="Optional"></label><label class="settings-field settings-span-2"><span>Address</span><input class="input" name="address" value="${esc(details.address || "")}" placeholder="Street, barangay, city or municipality, province"></label><label class="settings-field"><span>Contact number</span><input class="input" name="phone" value="${esc(details.phone || "")}" placeholder="Optional"></label><label class="settings-field"><span>Email</span><input class="input" type="email" name="email" value="${esc(details.email || "")}" placeholder="Optional"></label><label class="settings-field"><span>DOT accreditation number</span><input class="input" name="accreditationNo" value="${esc(details.accreditationNo || "")}" placeholder="Required for DOT reports"></label><label class="settings-field"><span>DOT category</span><select class="input" name="category"><option value="">Select category</option>${details.category && !["Hotel", "Resort", "Motel", "Pension house", "Tourist inn", "Other"].includes(details.category) ? `<option selected>${esc(details.category)}</option>` : ""}${["Hotel", "Resort", "Motel", "Pension house", "Tourist inn", "Other"].map((category) => `<option ${details.category === category ? "selected" : ""}>${category}</option>`).join("")}</select></label><label class="settings-field"><span>Total rooms</span><input class="input readonly" value="${totalRooms}" readonly></label><label class="settings-field"><span>Rooms in service</span><input class="input readonly" value="${serviceRooms}" readonly><small>Excludes rooms in maintenance.</small></label><div class="settings-form-actions"><button class="btn" type="button" data-action="settings-discard">Discard</button><button class="btn primary" type="submit">Save</button></div></form>
         </section>
@@ -359,16 +358,5 @@ export function createSettings(ctx) {
     location.reload();
   }
 
-  function handleSettingsNav(event) {
-    const link = event.target.closest("[data-settings-nav]");
-    if (!link) return false;
-    event.preventDefault();
-    $(".settings-nav a.active")?.classList.remove("active");
-    link.classList.add("active");
-    document.getElementById(link.dataset.settingsNav)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    return true;
-  }
-
-  function bindSettingsNav() { $(".settings-nav")?.addEventListener("click", handleSettingsNav); }
-  return { settingsView, saveEstablishment, discardEstablishment, updateReportPref, editListItem, saveListItem, removeListItem, showCountries, exportBackup, chooseImport, browseImport, importFile, setImportCategory, setImportMapping, nextImportStep, backImportStep, cancelImport, importTemplate, commitImport, confirmImport, confirmReset, resetData, bindSettingsNav };
+  return { settingsView, saveEstablishment, discardEstablishment, updateReportPref, editListItem, saveListItem, removeListItem, showCountries, exportBackup, chooseImport, browseImport, importFile, setImportCategory, setImportMapping, nextImportStep, backImportStep, cancelImport, importTemplate, commitImport, confirmImport, confirmReset, resetData };
 }
