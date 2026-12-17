@@ -1293,6 +1293,37 @@
       .settings-country-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px 10px; max-height: 50vh; overflow: auto; }
       .settings-country-list span { padding: 7px 4px; border-bottom: 1px solid var(--border); color: var(--ink-2); font-size: 12px; }
 
+      /* Intern project checklist */
+      .intern-view { display: grid; gap: 14px; }
+      .intern-summary { padding: 18px; }
+      .intern-summary-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+      .intern-overline { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .06em; }
+      .intern-summary h2 { margin: 4px 0; color: var(--ink); font-size: 18px; }
+      .intern-summary p { margin: 0; color: var(--muted); font-size: 12px; }
+      .intern-progress-count { display: grid; justify-items: end; }
+      .intern-progress-count strong { color: var(--ink); font-size: 22px; line-height: 1.1; }
+      .intern-progress-count strong span { color: var(--muted); font-size: 14px; font-weight: 500; }
+      .intern-progress-count small { margin-top: 3px; color: var(--muted); font-size: 10px; }
+      .intern-progress-track { height: 9px; overflow: hidden; margin-top: 16px; border-radius: 999px; background: var(--track); }
+      .intern-progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width .2s ease; }
+      .intern-progress-caption { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; color: var(--muted); font-size: 10px; }
+      .intern-progress-caption strong { color: var(--ink-2); font-weight: 600; }
+      .intern-task-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .intern-task-group { padding: 14px; }
+      .intern-task-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+      .intern-task-group-head h3 { margin: 0; color: var(--ink); font-size: 13px; font-weight: 700; }
+      .intern-task-group-head > span { color: var(--muted); font-size: 10px; white-space: nowrap; }
+      .intern-task-row { position: relative; display: flex; min-height: 38px; align-items: center; gap: 9px; padding: 7px 1px; border-bottom: 1px solid var(--border); cursor: pointer; }
+      .intern-task-row:last-child { border-bottom: 0; }
+      .intern-task-row input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+      .intern-task-check { display: grid; width: 15px; height: 15px; flex: none; place-items: center; border: 1px solid var(--border-input); border-radius: 4px; background: #fff; color: transparent; }
+      .intern-task-check .i { width: 11px; height: 11px; }
+      .intern-task-row:hover .intern-task-check { border-color: var(--primary); }
+      .intern-task-row input:focus-visible + .intern-task-check { outline: 3px solid rgba(40,104,206,.18); }
+      .intern-task-row input:checked + .intern-task-check { border-color: var(--primary); background: var(--primary); color: #fff; }
+      .intern-task-label { color: var(--ink-2); font-size: 11px; line-height: 1.35; }
+      .intern-task-row.done .intern-task-label { color: var(--muted); text-decoration: line-through; }
+
       /* Shared readable type scale for report screens */
       .daily-panel-head h2,
       .daily-side-panel h2,
