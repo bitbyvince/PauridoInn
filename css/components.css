@@ -907,6 +907,7 @@
         gap: 16px;
         flex-wrap: wrap;
       }
+      .dashboard-actions { justify-content: flex-end; }
       .intro p {
         margin: 0;
         color: var(--muted);

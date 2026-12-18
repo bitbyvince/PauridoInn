@@ -100,7 +100,7 @@ export function createDashboard(ctx) {
           )
           .join("");
         return `<section class="panel"><div class="panel-head"><h2>Recent bookings</h2><a class="link" href="#/bookings">View all bookings</a></div>
-  <div class="table-wrap"><table><thead><tr><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th><th>Amount</th></tr></thead>
+  <div class="table-wrap"><table class="recent-bookings-table"><thead><tr><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th><th>Amount</th></tr></thead>
   <tbody>${rows || '<tr><td colspan="5">No bookings yet</td></tr>'}</tbody></table></div></section>`;
       }
 
@@ -118,7 +118,7 @@ export function createDashboard(ctx) {
   <div class="chart">${rows.map((r, i) => `<div>${r[4]}<i class="${r[4] ? "" : "zero"}" style="height:${r[4] ? Math.max(8, (100 * r[4]) / max) : 5}px"></i>${i + 1}</div>`).join("")}</div>
 </section>`;
       }  function dashboardView() {
-    return `<div class="intro"><p>Today at a glance Â· ${ctx.fmtLong(ui.today)}</p><div class="btn-row"><button class="btn" data-action="quick-in">Check in</button><button class="btn" data-action="quick-out">Check out</button></div></div>${dashboardCards()}<div class="grid-2">${roomAvailability()}${activity()}</div><div class="grid-2">${recentBookings()}${monthlyOverview()}</div>`;
+    return `<div class="intro dashboard-actions"><div class="btn-row"><button class="btn" data-action="quick-in">Check in</button><button class="btn" data-action="quick-out">Check out</button></div></div>${dashboardCards()}<div class="grid-2">${roomAvailability()}${activity()}</div><div class="grid-2">${recentBookings()}${monthlyOverview()}</div>`;
   }
   return { pill, dashboardCards, roomAvailability, activity, recentBookings, monthlyOverview, dashboardView };
 }

@@ -51,4 +51,5 @@
         --r-lg: 12px;
         --r-xl: 16px;
         --shadow-dialog: 0 16px 60px rgba(20, 40, 66, 0.28);
+        --overlay-scrim: rgb(20 40 66 / .48);
       }

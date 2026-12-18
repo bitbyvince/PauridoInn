@@ -68,6 +68,7 @@ export function createRouter(ctx) {
       ui.monthlyPrintPreview = false;
       ui.page = PAGES[k] ? k : "bookings";
       document.body.classList.remove("nav-open");
+      document.querySelectorAll(".menu-btn").forEach((button) => button.setAttribute("aria-expanded", "false"));
       render();
     }
     function render() {

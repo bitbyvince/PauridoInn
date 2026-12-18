@@ -177,6 +177,7 @@
         <nav class="nav" id="nav"></nav>
         <div class="sidebar-foot">Demo version</div>
       </aside>
+      <button class="sidebar-backdrop" data-action="close-nav" aria-label="Close menu" tabindex="-1"></button>
 
       <div class="main">
         <!-- ============ HEADER ============ -->
@@ -185,6 +186,8 @@
             class="menu-btn"
             data-action="toggle-nav"
             aria-label="Open menu"
+            aria-controls="sidebar"
+            aria-expanded="false"
           >
             <svg class="i"><use href="#i-menu" /></svg>
           </button>
@@ -193,25 +196,17 @@
             <h1 id="pageTitle">Dashboard</h1>
           </div>
           <div class="header-actions">
-            <div class="search hide-sm">
-              <label class="field-box"
-                ><svg class="i sm"><use href="#i-search" /></svg>
-                <input
-                  id="search"
-                  type="search"
-                  placeholder="Search guest, room or booking"
-                  autocomplete="off"
-                  aria-label="Search guest, room or booking"
-                />
-              </label>
-              <div class="results" id="results" hidden></div>
-            </div>
-            <label class="field-box hide-sm"
-              ><span class="tag">Date</span><input id="today" type="date"
-            /></label>
-            <label class="field-box hide-sm"
-              ><span class="tag">Month</span><input id="month" type="month"
-            /></label>
+            <details class="header-tools">
+              <summary><svg class="i sm"><use href="#i-search" /></svg><span>Search and dates</span><svg class="i sm tools-chevron"><use href="#i-chevron-down" /></svg></summary>
+              <div class="header-tools-panel">
+                <div class="search">
+                  <label class="field-box"><svg class="i sm"><use href="#i-search" /></svg><input id="search" type="search" placeholder="Search guest, room or booking" autocomplete="off" aria-label="Search guest, room or booking" /></label>
+                  <div class="results" id="results" hidden></div>
+                </div>
+                <label class="field-box"><span class="tag">Date</span><input id="today" type="date" /></label>
+                <label class="field-box"><span class="tag">Month</span><input id="month" type="month" /></label>
+              </div>
+            </details>
             <button class="btn primary" data-action="new-booking">
               <svg class="i sm"><use href="#i-plus" /></svg>New booking
             </button>

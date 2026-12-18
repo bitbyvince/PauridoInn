@@ -31,6 +31,13 @@ Object.assign(ctx, createRouter(ctx));
 Object.assign(ctx, createDialogs(ctx));
 
 const { $, state, ui, esc, fmtRange, pill, render, route, closeModal, quickDialog, bookingDialog, manage, transition, doCancel, roomDialog, saveRoom, guestDialog, viewGuest, saveGuest, refreshBookingForm, fillBookingGuest, saveBookingForm } = ctx;
+const headerTools = document.querySelector(".header-tools");
+const headerToolsBreakpoint = window.matchMedia("(min-width: 768px)");
+const syncHeaderTools = (event = headerToolsBreakpoint) => {
+  if (headerTools) headerTools.open = event.matches;
+};
+syncHeaderTools();
+headerToolsBreakpoint.addEventListener("change", syncHeaderTools);
 function runSearch() {
   const q = ui.search.trim().toLowerCase(), box = $("#results");
   if (!q) { box.hidden = true; return; }
@@ -40,7 +47,8 @@ function runSearch() {
 }
 const actions = {
   close: () => closeModal(),
-  "toggle-nav": () => document.body.classList.toggle("nav-open"),
+  "toggle-nav": () => { const open = document.body.classList.toggle("nav-open"); document.querySelectorAll(".menu-btn").forEach((button) => button.setAttribute("aria-expanded", String(open))); },
+  "close-nav": () => { document.body.classList.remove("nav-open"); document.querySelectorAll(".menu-btn").forEach((button) => button.setAttribute("aria-expanded", "false")); },
   "new-booking": (d) => bookingDialog(undefined, d.room ? +d.room : undefined, d.name),
   "edit-booking": (d) => bookingDialog(+d.id),
   "quick-in": () => quickDialog("in"),
@@ -132,7 +140,7 @@ const actions = {
   "settings-reset": () => ctx.confirmReset(),
   "settings-reset-confirm": () => ctx.resetData(),
 };
-document.addEventListener("click", (e) => { const t = e.target.closest("[data-action]"); if (!e.target.closest(".daily-export-wrap")) { const menu = $("#dailyExportMenu"), button = $(".daily-export-wrap [data-action='daily-export']"); if (menu) menu.hidden = true; if (button) button.setAttribute("aria-expanded", "false"); } if (!e.target.closest(".monthly-export-wrap")) { const menu = $("#monthlyExportMenu"), button = $(".monthly-export-wrap [data-action='monthly-export-toggle']"); if (menu) menu.hidden = true; if (button) button.setAttribute("aria-expanded", "false"); } if (t && actions[t.dataset.action]) { e.preventDefault(); actions[t.dataset.action](t.dataset); return; } if (e.target === $("#modal")) closeModal(); if (!e.target.closest(".search")) $("#results").hidden = true; if (e.target.closest("#nav a")) document.body.classList.remove("nav-open"); });
+document.addEventListener("click", (e) => { const t = e.target.closest("[data-action]"); if (!e.target.closest(".daily-export-wrap")) { const menu = $("#dailyExportMenu"), button = $(".daily-export-wrap [data-action='daily-export']"); if (menu) menu.hidden = true; if (button) button.setAttribute("aria-expanded", "false"); } if (!e.target.closest(".monthly-export-wrap")) { const menu = $("#monthlyExportMenu"), button = $(".monthly-export-wrap [data-action='monthly-export-toggle']"); if (menu) menu.hidden = true; if (button) button.setAttribute("aria-expanded", "false"); } if (t && actions[t.dataset.action]) { e.preventDefault(); actions[t.dataset.action](t.dataset); return; } if (e.target === $("#modal")) closeModal(); if (!e.target.closest(".search")) $("#results").hidden = true; if (e.target.closest("#nav a")) actions["close-nav"](); });
 document.addEventListener("keydown", (e) => { if (e.target.matches(".import-dropzone") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); ctx.browseImport(); } });
 document.addEventListener("dragover", (e) => { if (e.target.closest(".import-dropzone")) e.preventDefault(); });
 document.addEventListener("drop", (e) => { if (e.target.closest(".import-dropzone")) { e.preventDefault(); ctx.importFile(e.dataTransfer.files?.[0]); } });
